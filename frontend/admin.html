@@ -937,5 +937,58 @@ bindCount('ogDescription', 'ogDescCount', 200);
   setInterval(() => { loadOthers(); run(); }, 4000);   // image insert, find/replace, article load sab cover
   loadOthers().then(run); run();
 })();
+/* ===== MD FIX: editor me raw markdown (** ## -) ko formatted HTML me badalna ===== */
+(function () {
+  const $id = id => document.getElementById(id);
+  const editor = $id('articleContent');
+  if (!editor) return;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s)
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  function md(text) {
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    let html = '', list = null, para = [];
+    const fp = () => { if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } };
+    const fl = () => { if (list) { html += '</' + list + '>'; list = null; } };
+    for (const raw of lines) {
+      const line = raw.trim(); let m;
+      if (!line) { fp(); fl(); continue; }
+      if ((m = line.match(/^(#{1,6})\s*(.*)$/))) { fp(); fl(); const l = Math.min(m[1].length, 3); html += `<h${l}>${inline(m[2].replace(/#+\s*$/, ''))}</h${l}>`; }
+      else if (/^(-{3,}|\*{3,})$/.test(line)) { fp(); fl(); html += '<hr>'; }
+      else if ((m = line.match(/^>\s?(.*)$/))) { fp(); fl(); html += '<blockquote>' + inline(m[1]) + '</blockquote>'; }
+      else if ((m = line.match(/^[-*+•]\s+(.*)$/))) { fp(); if (list !== 'ul') { fl(); html += '<ul>'; list = 'ul'; } html += '<li>' + inline(m[1]) + '</li>'; }
+      else if ((m = line.match(/^\d+[.)]\s+(.*)$/))) { fp(); if (list !== 'ol') { fl(); html += '<ol>'; list = 'ol'; } html += '<li>' + inline(m[1]) + '</li>'; }
+      else { fl(); para.push(line); }
+    }
+    fp(); fl(); return html;
+  }
+
+  /* 1) Mobile fallback: paste event na aaye to bhi convert ho */
+  const looksMd = t => /(^|\n)\s*(#{1,6}\s|[-*+]\s+\S|\d+[.)]\s+\S|>\s)/.test(t) || /\*\*[^*\n]+\*\*/.test(t);
+  editor.addEventListener('beforeinput', e => {
+    if ((e.inputType === 'insertFromPaste' || e.inputType === 'insertFromPasteAsQuotation') && e.dataTransfer) {
+      const t = e.dataTransfer.getData('text/plain');
+      if (t && looksMd(t)) { e.preventDefault(); document.execCommand('insertHTML', false, md(t)); }
+    }
+  });
+
+  /* 2) MD FIX button: editor me pehle se pada raw markdown theek karo */
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn-gold'; btn.id = 'mdFix'; btn.textContent = '✨ MD FIX';
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  const anchor = $id('fixTables');
+  anchor ? anchor.after(btn) : editor.before(btn);
+  btn.onclick = () => {
+    const txt = editor.innerText;
+    const m = $id('replaceMsg');
+    if (!looksMd(txt)) { if (m) m.textContent = 'Koi markdown symbol nahi mila.'; return; }
+    editor.innerHTML = md(txt);
+    if (m) m.textContent = 'Markdown formatted ho gaya ✓';
+  };
+})();
 </script>
 </body></html>
