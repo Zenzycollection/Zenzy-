@@ -1448,6 +1448,87 @@ router.put('/purchases/:id', asyncRoute(async (req, res) => {
   res.json({ item: purchase });
 }));
 
+router.put('/sales/:id', asyncRoute(async (req, res) => {
+  const b = req.body;
+  const fail = m => res.status(400).json({ error: m });
+  if (!validId(req.params.id) || (b.customer && !validId(b.customer))) return fail('Invalid sale or customer.');
+  if (!Array.isArray(b.items) || !b.items.length) return fail('Add at least one product.');
+
+  const session = await mongoose.startSession();
+  let sale;
+  try {
+    await session.withTransaction(async () => {
+      sale = await Sale.findById(req.params.id).session(session);
+      if (!sale) throw new Error('Sale not found.');
+      if (['cancelled', 'returned'].includes(sale.status) || sale.items.some(i => i.returnedQuantity > 0))
+        throw new Error('Is sale ka return/cancel ho chuka hai, edit nahi ho sakta.');
+      const customer = b.customer ? await Customer.findById(b.customer).session(session) : null;
+
+      const diff = {};
+      const oldCost = {};
+      sale.items.forEach(i => {
+        diff[i.product] = (diff[i.product] || 0) + i.quantity;
+        oldCost[i.product] = i.unitCost;
+      });
+
+      const rows = [];
+      let subtotal = 0, taxAmount = 0;
+      for (const line of b.items) {
+        const product = validId(line.product) && await Product.findById(line.product).session(session);
+        const quantity = number(line.quantity);
+        const unitPrice = number(line.unitPrice);
+        if (!product || !Number.isInteger(quantity) || quantity <= 0 || unitPrice < 0)
+          throw new Error('Invalid product, quantity or price.');
+        diff[product._id] = (diff[product._id] || 0) - quantity;
+        const gstRate = number(product.gstRate);
+        const base = unitPrice * quantity;
+        const tax = base * gstRate / 100;
+        subtotal += base;
+        taxAmount += tax;
+        rows.push({ product: product._id, name: product.name, sku: product.sku, quantity, unitPrice,
+          unitCost: oldCost[product._id] ?? product.costPrice, gstRate, total: base + tax });
+      }
+
+      const discount = number(b.discount);
+      const total = Math.round((subtotal + taxAmount - discount) * 100) / 100;
+      const paid = Math.round(number(b.paid) * 100) / 100;
+      if (discount < 0 || total < 0 || paid < 0 || paid > total)
+        throw new Error('Discount ya paid amount galat hai. Total: ' + total);
+
+      for (const id of Object.keys(diff)) {
+        if (!diff[id]) continue;
+        const product = await Product.findById(id).session(session);
+        if (!product) continue;
+        const before = product.stock;
+        if (before + diff[id] < 0) throw new Error(product.name + ' ka stock kam hai.');
+        product.stock += diff[id];
+        await product.save({ session });
+        await StockMovement.create([{ product: product._id, productName: product.name, type: 'sale',
+          quantity: diff[id], beforeStock: before, afterStock: product.stock,
+          reference: sale.saleNo, createdBy: req.admin.email || req.admin.role }], { session });
+      }
+
+      Object.assign(sale, { customer: customer?._id, customerName: customer?.name || 'Walk-in Customer',
+        items: rows, subtotal, discount, taxAmount, total, paid,
+        due: Math.round((total - paid) * 100) / 100,
+        paymentMethod: clean(b.paymentMethod) || 'cash',
+        status: paid === total ? 'completed' : paid > 0 ? 'partial' : 'credit',
+        notes: clean(b.notes), saleDate: b.saleDate || sale.saleDate });
+      await sale.save({ session });
+
+      const q = { reference: sale.saleNo, type: 'sale', direction: 'in' };
+      await Payment.deleteMany(q).session(session);
+      if (paid > 0) await Payment.create([{ ...q, amount: paid, method: sale.paymentMethod,
+        description: 'Customer sale payment', date: sale.saleDate }], { session });
+    });
+  } catch (e) {
+    return fail(e.message);
+  } finally {
+    await session.endSession();
+  }
+  res.json({ item: sale });
+}));
+
 module.exports = router;
 
 
