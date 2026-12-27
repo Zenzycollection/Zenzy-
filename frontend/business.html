@@ -1761,8 +1761,24 @@ function purchasePage(){
     rowBtns(rows,[{label:'Date',value:x=>dateValue(x.purchaseDate)},{label:'No',value:x=>x.purchaseNo},{label:'Supplier',value:x=>x.supplierName},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Due',value:x=>money(x.due)}],x=>btn('Edit',()=>purchaseEdit(x))));
 }
 function purchaseEdit(x){
-  modal('Edit Purchase',inp('Date','date',dateValue(x.purchaseDate),'date')+inp('Invoice no','invoiceNo',x.invoiceNo),
-    async m=>{await send('PUT','/purchases/'+x._id,{purchaseDate:v(m,'date')||dateValue(x.purchaseDate),invoiceNo:v(m,'invoiceNo')});});
+  const rowHtml=it=>{
+    const id=String(it.product||'');
+    const list=allProducts.map(p=>[p._id,p.name]);
+    if(id&&!list.some(a=>a[0]===id))list.push([id,it.name]);
+    return '<div class="zr zi"><select style="flex:3"><option value="">Product</option>'+opts(list,id)+'</select><input class="q" type="number" min="1" style="flex:1" value="'+(it.quantity||1)+'"><input class="p" type="number" min="0" style="flex:1.5" placeholder="Price" value="'+(it.unitCost??'')+'"><button type="button" class="zbtn g s" onclick="this.parentNode.remove()">✕</button></div>';
+  };
+  const m=modal('Edit Purchase',
+    inp('Date','date',dateValue(x.purchaseDate),'date')+
+    '<label>Supplier *</label><select name="party">'+opts(allSuppliers.map(s=>[s._id,s.name]),String(x.supplier))+'</select>'+
+    inp('Invoice no','invoiceNo',x.invoiceNo)+
+    '<label>Items (product, qty, price)</label><div id="zl">'+x.items.map(rowHtml).join('')+'</div><button type="button" class="zbtn g s" id="za" style="margin-top:6px">+ Add item</button>'+
+    inp('Extra cost ₹','extra',x.extraCost||0,'number')+inp('Paid amount ₹','paid',x.paid||0,'number')+inp('Notes','notes',x.notes),
+    async m=>{
+      const items=[...m.querySelectorAll('.zi')].map(r=>({product:r.querySelector('select').value,quantity:+r.querySelector('.q').value,unitCost:+r.querySelector('.p').value})).filter(i=>i.product);
+      if(!items.length)throw Error('Kam se kam ek product rakhein.');
+      await send('PUT','/purchases/'+x._id,{purchaseDate:v(m,'date')||dateValue(x.purchaseDate),supplier:v(m,'party'),invoiceNo:v(m,'invoiceNo'),items,extraCost:+v(m,'extra')||0,paid:+v(m,'paid')||0,notes:v(m,'notes')});
+    });
+  m.querySelector('#za').onclick=()=>m.querySelector('#zl').insertAdjacentHTML('beforeend',rowHtml({}));
 }
 window.__zshow=show;
 function returnForm(kind){
