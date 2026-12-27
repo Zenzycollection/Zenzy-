@@ -127,7 +127,13 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const b = req.body || {};
+        const b = req.body || {};
+
+    if (!['Quality 1', 'Quality 2'].includes(b.quality)) {
+      return res.status(400).json({
+        error: 'Select a valid product quality.'
+      });
+    }
 
     if (!mongoose.isValidObjectId(b.product))
       return res.status(400).json({ error: 'Select a valid product.' });
