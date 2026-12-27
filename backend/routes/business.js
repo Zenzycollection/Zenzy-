@@ -1371,11 +1371,77 @@ router.put('/ledger/:id', asyncRoute(async (req, res) => {
 }));
 
 router.put('/purchases/:id', asyncRoute(async (req, res) => {
-  const b = {};
-  ['purchaseDate', 'invoiceNo'].forEach(k => { if (req.body[k] !== undefined) b[k] = req.body[k]; });
-  const item = await Purchase.findByIdAndUpdate(req.params.id, b, { new: true, runValidators: true });
-  if (!item) return res.status(404).json({ error: 'Purchase not found.' });
-  res.json({ item });
+  const b = req.body;
+  const fail = m => res.status(400).json({ error: m });
+  if (!validId(req.params.id) || !validId(b.supplier)) return fail('Select a valid supplier.');
+  if (!Array.isArray(b.items) || !b.items.length) return fail('Add at least one product.');
+
+  const session = await mongoose.startSession();
+  let purchase;
+  try {
+    await session.withTransaction(async () => {
+      purchase = await Purchase.findById(req.params.id).session(session);
+      const supplier = await Supplier.findById(b.supplier).session(session);
+      if (!purchase || !supplier) throw new Error('Purchase or supplier not found.');
+      if (purchase.items.some(i => i.returnedQuantity > 0))
+        throw new Error('Is purchase ka return ho chuka hai, edit nahi ho sakta.');
+
+      const diff = {};
+      purchase.items.forEach(i => { diff[i.product] = (diff[i.product] || 0) - i.quantity; });
+
+      const rows = [];
+      for (const line of b.items) {
+        const product = validId(line.product) && await Product.findById(line.product).session(session);
+        const quantity = number(line.quantity);
+        const unitCost = number(line.unitCost);
+        if (!product || !Number.isInteger(quantity) || quantity <= 0 || unitCost < 0)
+          throw new Error('Invalid product, quantity or price.');
+        diff[product._id] = (diff[product._id] || 0) + quantity;
+        rows.push({ product: product._id, name: product.name, sku: product.sku,
+          quantity, unitCost, gstRate: product.gstRate, total: quantity * unitCost });
+      }
+
+      const subtotal = rows.reduce((s, x) => s + x.total, 0);
+      const taxAmount = rows.reduce((s, x) => s + x.total * x.gstRate / 100, 0);
+      const extraCost = number(b.extraCost);
+      const total = Math.round((subtotal + taxAmount + extraCost) * 100) / 100;
+      const paid = Math.round(number(b.paid) * 100) / 100;
+      if (extraCost < 0 || paid < 0 || paid > total)
+        throw new Error('Paid amount total (' + total + ') se zyada nahi ho sakta.');
+
+      for (const id of Object.keys(diff)) {
+        if (!diff[id]) continue;
+        const product = await Product.findById(id).session(session);
+        if (!product) continue;
+        const before = product.stock;
+        if (before + diff[id] < 0) throw new Error(product.name + ' ka stock kam hai, quantity itni nahi ghata sakte.');
+        product.stock += diff[id];
+        await product.save({ session });
+        await StockMovement.create([{ product: product._id, productName: product.name, type: 'purchase',
+          quantity: diff[id], beforeStock: before, afterStock: product.stock,
+          reference: purchase.purchaseNo, createdBy: req.admin.email || req.admin.role }], { session });
+      }
+
+      const paidChanged = paid !== purchase.paid;
+      Object.assign(purchase, { supplier: supplier._id, supplierName: supplier.name,
+        invoiceNo: clean(b.invoiceNo), notes: clean(b.notes), items: rows, subtotal, taxAmount,
+        extraCost, total, paid, due: Math.round((total - paid) * 100) / 100,
+        purchaseDate: b.purchaseDate || purchase.purchaseDate });
+      await purchase.save({ session });
+
+      if (paidChanged) {
+        const q = { reference: purchase.purchaseNo, type: 'purchase', direction: 'out' };
+        await Payment.deleteMany(q).session(session);
+        if (paid > 0) await Payment.create([{ ...q, amount: paid, method: purchase.paymentMethod,
+          description: 'Supplier purchase payment' }], { session });
+      }
+    });
+  } catch (e) {
+    return fail(e.message);
+  } finally {
+    await session.endSession();
+  }
+  res.json({ item: purchase });
 }));
 
 module.exports = router;
