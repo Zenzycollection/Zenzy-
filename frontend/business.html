@@ -1904,7 +1904,7 @@ function costCalculate(){
     d.discountPercent<100 &&
     d.gstRate<=100;
 
-  costValid = valid && !!d.product;
+    costValid = valid && !!d.product && !!d.quality;
   $('cpSave').disabled = !costValid;
 
   const outputIds = [
