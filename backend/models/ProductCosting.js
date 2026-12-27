@@ -8,7 +8,13 @@ const ProductCostingSchema = new mongoose.Schema({
     index: true
   },
 
-  productName: String,
+    productName: String,
+
+  quality: {
+    type: String,
+    enum: ['Quality 1', 'Quality 2'],
+    default: 'Quality 1'
+  },
   sku: String,
   category: String,
 
