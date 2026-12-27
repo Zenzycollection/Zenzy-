@@ -1787,8 +1787,12 @@ function purchaseEdit(x){
 }
 function salePage(){
   const rows=allSales.filter(x=>inDates('sales',dateValue(x.saleDate)));
+  const ok=rows.filter(x=>!['cancelled','returned'].includes(x.status));
+  const cash=ok.filter(x=>(x.paymentMethod||'cash')==='cash');
+  const online=ok.filter(x=>(x.paymentMethod||'cash')!=='cash');
   put('sales','Sales',dateBar('sales')+btn('+ New Sale (POS)',()=>billForm('sale')),
-    rowBtns(rows,[{label:'Date',value:x=>dateValue(x.saleDate)},{label:'Invoice',value:x=>x.saleNo},{label:'Customer',value:x=>x.customerName},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Status',value:x=>x.status}],x=>btn('Edit',()=>saleEdit(x))));
+    '<h3>Total Sale: '+money(sum(ok,'total'))+'<br>Cash: '+money(sum(cash,'paid'))+' | Online: '+money(sum(online,'paid'))+' | Due: '+money(sum(ok,'due'))+'</h3>'+
+    rowBtns(rows,[{label:'Date',value:x=>dateValue(x.saleDate)},{label:'Invoice',value:x=>x.saleNo},{label:'Customer',value:x=>x.customerName},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Mode',value:x=>x.paymentMethod||'cash'},{label:'Status',value:x=>x.status}],x=>btn('Edit',()=>saleEdit(x))));
 }
 function saleEdit(x){
   const rowHtml=it=>{
