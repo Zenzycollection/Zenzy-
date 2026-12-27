@@ -1598,7 +1598,7 @@ function billForm(kind){
       if(!sale&&!v(m,'party'))throw Error('Select a supplier.');
       const t=total(m);let paid=v(m,'paid')===''?(sale?t:0):+v(m,'paid');
       if(sale)await send('POST','/sales',{saleDate:v(m,'date')||today(),customer:v(m,'party')||undefined,items,discount:+v(m,'discount')||0,paid,paymentMethod:v(m,'pm')});
-      else await send('POST','/purchases',{supplier:v(m,'party'),invoiceNo:v(m,'invoiceNo'),items,extraCost:+v(m,'extra')||0,paid});
+      else await send('POST','/purchases',{purchaseDate:v(m,'date')||today(),supplier:v(m,'party'),invoiceNo:v(m,'invoiceNo'),items,extraCost:+v(m,'extra')||0,paid});
     });
   function total(m){
     let t=0;m.querySelectorAll('.zi').forEach(r=>{
