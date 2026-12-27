@@ -16,6 +16,9 @@ app.use((req, res, next) => {
 });
 try { app.use(require('compression')()); } catch (e) { /* optional: run "npm i compression" for gzip on your own server */ }
 app.use(cors({ origin: process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map(s => s.trim()) : true }));
+app.use('/api/ai-studio', express.json({ limit: '4mb' }),
+  require('./routes/aiStudio'));
+
 app.use(express.json({ limit: '200kb' }));
 
 let dbPromise = null;
