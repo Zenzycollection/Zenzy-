@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zenzy AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3ed;color:#211e1a;
+font:15px Arial,sans-serif}
+header{background:#191816;color:#fff;padding:20px 5%;
+display:flex;justify-content:space-between;align-items:center}
+.brand{font:22px Georgia;letter-spacing:4px}
+a{color:inherit}
+main{max-width:1100px;margin:auto;padding:24px 16px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#91682f;
+font-weight:bold}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:clamp(32px,6vw,52px);margin:8px 0}
+p{line-height:1.5}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:white;border:1px solid #e3dbce;
+border-radius:20px;padding:22px;min-width:0}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+select,input,textarea{width:100%;padding:12px;
+border:1px solid #d8cfc0;border-radius:10px;
+font:inherit;background:white}
+textarea{min-height:100px;resize:vertical}
+button{background:#211e1a;color:white;border:0;
+border-radius:12px;padding:14px 20px;font-weight:bold;
+cursor:pointer;width:100%;margin-top:16px}
+button:disabled{opacity:.5}
+.preview{background:#f0ebe3;border-radius:14px;
+min-height:240px;display:grid;place-items:center;
+overflow:hidden;margin-top:12px}
+img,video{max-width:100%;max-height:520px}
+#status{color:#78551e;font-size:14px}
+[hidden]{display:none!important}
+.note{font-size:13px;color:#716a60}
+@media(max-width:720px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ZENZY</div>
+<a href="/admin">← Admin</a>
+</header>
+<main>
+<div class="eyebrow">CREATIVE WORKSPACE</div>
+<h1>Zenzy AI Studio</h1>
+<p class="note">Fashion imagery & cinematic video generation</p>
+
+<div class="layout">
+<section class="panel">
+<h2>Generation settings</h2>
+<label for="mode">AI tool</label>
+<select id="mode">
+<option value="remove">AI Background Removal</option>
+<option value="tryon">AI Fashion Model / Virtual Try-On</option>
+<option value="walking">AI Walking Video</option>
+<option value="prompt">Prompt to Video</option>
+</select>
+
+<div id="imageField">
+<label for="image" id="imageLabel">Product image</label>
+<input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+</div>
+
+<div id="garmentField" hidden>
+<label for="garment">Garment image</label>
+<input id="garment" type="file" accept="image/jpeg,image/png,image/webp">
+<p class="note">Upload a model photo above and the clothing photo here.</p>
+</div>
+
+<div id="promptField" hidden>
+<label for="prompt">AI prompt</label>
+<textarea id="prompt" maxlength="2000"
+placeholder="Describe the fashion scene and movement..."></textarea>
+</div>
+
+<p class="note">Generation uses paid API credits. Check provider pricing before starting.</p>
+<button id="generate">✨ Generate with AI</button>
+<p id="status" role="status">Ready.</p>
+</section>
+
+<section class="panel">
+<div class="eyebrow">AI OUTPUT</div>
+<h2>Result preview</h2>
+<div class="preview">
+<span id="empty">Your result will appear here.</span>
+<img id="resultImage" hidden alt="AI generated result">
+<video id="resultVideo" controls playsinline hidden></video>
+</div>
+<p id="resultLink" hidden>
+<a id="openResult" target="_blank" rel="noopener">Open / save result ↗</a>
+</p>
+</section>
+</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const token = localStorage.getItem('zenzy-admin-token');
+
+if (!token) location.replace('/admin');
+
+function updateMode(){
+  const mode = $('mode').value;
+  $('imageField').hidden = mode === 'prompt';
+  $('garmentField').hidden = mode !== 'tryon';
+  $('promptField').hidden = !['walking','prompt'].includes(mode);
+  $('imageLabel').textContent =
+    mode === 'tryon' ? 'Adult fashion model image' :
+    mode === 'walking' ? 'Model / outfit image' : 'Product image';
+}
+
+$('mode').onchange = updateMode;
+updateMode();
+
+async function imageData(file){
+  if(!file) throw Error('Please select an image.');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    throw Error('Use JPG, PNG or WebP.');
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1024 / Math.max(bitmap.width,bitmap.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1,Math.round(bitmap.width*scale));
+  c.height = Math.max(1,Math.round(bitmap.height*scale));
+  c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+  bitmap.close();
+  return c.toDataURL('image/jpeg',0.85);
+}
+
+async function api(path, body){
+  const r = await fetch('/api/ai-studio/'+path,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      Authorization:'Bearer '+token
+    },
+    body:JSON.stringify(body)
+  });
+  const d = await r.json();
+  if(!r.ok) throw Error(d.error || 'Request failed.');
+  return d;
+}
+
+const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
+
+$('generate').onclick = async()=>{
+  const mode = $('mode').value;
+  const prompt = $('prompt').value.trim();
+
+  if(!confirm('This generation may use paid fal.ai credits. Continue?')) return;
+
+  $('generate').disabled = true;
+  $('mode').disabled = true;
+  $('resultImage').hidden = true;
+  $('resultVideo').hidden = true;
+  $('resultLink').hidden = true;
+  $('empty').hidden = false;
+
+  try{
+    const body = {mode,prompt,paid:true};
+
+    if(mode !== 'prompt'){
+      body.image = await imageData($('image').files[0]);
+    }
+    if(mode === 'tryon'){
+      body.garment = await imageData($('garment').files[0]);
+    }
+
+    $('status').textContent = 'Submitting AI job...';
+    const job = await api('generate',body);
+
+    let result;
+    for(let i=0;i<120;i++){
+      await sleep(5000);
+      result = await api('status',{mode,requestId:job.requestId});
+      $('status').textContent = 'AI status: '+result.status;
+      if(result.status === 'COMPLETED') break;
+    }
+
+    if(!result || result.status !== 'COMPLETED'){
+      throw Error('Job is still processing. Check your fal.ai dashboard before retrying.');
+    }
+
+    const video = ['walking','prompt'].includes(mode);
+    const el = video ? $('resultVideo') : $('resultImage');
+    el.src = result.url;
+    el.hidden = false;
+    $('empty').hidden = true;
+    $('openResult').href = result.url;
+    $('resultLink').hidden = false;
+    $('status').textContent = 'Generation complete.';
+  }catch(e){
+    $('status').textContent = e.message;
+  }finally{
+    $('generate').disabled = false;
+    $('mode').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
