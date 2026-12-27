@@ -1211,7 +1211,7 @@ return '<button class="zbtn g s" onclick="__zf['+a+']()">Edit</button> '+
   if(name==='units'){const g={};allProducts.forEach(p=>{const u=p.unit||'piece';g[u]=g[u]||{unit:u,products:0,stock:0};g[u].products++;g[u].stock+=Number(p.stock)||0});put('units','Units','',makeTable(Object.values(g),[{label:'Unit',value:x=>x.unit},{label:'Products',value:x=>x.products},{label:'Total stock',value:x=>x.stock}]));}
   if(name==='variants')put('variants','Variant Attributes','',makeTable(allProducts,[{label:'Product',value:x=>x.name},{label:'Sizes',value:x=>(x.sizes||[]).join(', ')||'-'},{label:'Colors',value:x=>(x.colors||[]).join(', ')||'-'}]));
   if(name==='barcode'||name==='qr')labelPage(name);
-  if(name==='na')put('na',window.__naTitle||'Not available','','<p style="padding:24px;color:#777">This feature is not set up in Zenzy yet (it needs its own data, which does not exist in the database). Products, stock, sales, purchases, returns, customers, suppliers, expenses and accounts are all fully working.</p>');
+    if(name==='suppliers')put('suppliers','Suppliers',btn('+ Add Supplier',()=>personForm('supplier')),rowBtns(allSuppliers,['name','phone','email','address','gstin','notes'].map(k=>({label:k.toUpperCase(),value:x=>x[k]||'-'})),s=>btn('Edit',()=>personForm('supplier',s))));'na',window.__naTitle||'Not available','','<p style="padding:24px;color:#777">This feature is not set up in Zenzy yet (it needs its own data, which does not exist in the database). Products, stock, sales, purchases, returns, customers, suppliers, expenses and accounts are all fully working.</p>');
 }
 const today=()=>new Date().toLocaleDateString('en-CA');
 function cats(key,base,used){
