@@ -1703,7 +1703,7 @@ function pickCat(m,key,list){
 function dateBar(id){
   const r=window['r_'+id]||{};
   const box=(k,t)=>'<label style="font-size:11px">'+t+' <input type="date" value="'+(r[k]||'')+'" onchange="setRange(\''+id+'\',\''+k+'\',this.value)"></label> ';
-  return box('from','From')+box('to','To');
+    return box('from','From')+box('to','To')+(id==='ledger'?'':btn('Clear Date',()=>{window['r_'+id]={};show(id);})+' ');
 }
 window.setLedCat=c=>{window.ledCat=c;show('ledger');};
 window.setRange=(id,k,val)=>{(window['r_'+id]=window['r_'+id]||{})[k]=val;show(id);};
