@@ -1740,10 +1740,13 @@ function editCats(){
 const LK='zz_ledcats';
 async function ledgerPage(){
   const all=(await api('/ledger')).items;
-  const rows=all.filter(x=>inDates('ledger',dateValue(x.date)));
-  const total=t=>sum(rows.filter(x=>x.type===t),'amount');
   const list=cats(LK,['Customer','Supplier','Other'],all.map(x=>x.category));
-  put('ledger','Credit / Debit',dateBar('ledger')+btn('+ Add Entry',()=>ledgerForm(list)),
+  const cat=window.ledCat||'';
+  const rows=all.filter(x=>inDates('ledger',dateValue(x.date))&&(!cat||x.category===cat));
+  const total=t=>sum(rows.filter(x=>x.type===t),'amount');
+  const catBox='<select style="padding:9px;border:1px solid #ddd;border-radius:6px" onchange="setLedCat(this.value)">'+opts([['','All categories'],...list.map(c=>[c,c])],cat)+'</select> ';
+  const clear=btn('Clear',()=>{window.r_ledger={};setLedCat('');});
+  put('ledger','Credit / Debit',dateBar('ledger')+catBox+clear+' '+btn('+ Add Entry',()=>ledgerForm(list)),
     '<h3>Credit: '+money(total('credit'))+' | Debit: '+money(total('debit'))+' | Balance: '+money(total('credit')-total('debit'))+'</h3>'+
     rowBtns(rows,[{label:'Date',value:x=>dateValue(x.date)},{label:'Name',value:x=>x.name},{label:'Category',value:x=>x.category},{label:'Type',value:x=>x.type},{label:'Amount',value:x=>money(x.amount)},{label:'Notes',value:x=>x.notes||'-'}],x=>btn('Edit',()=>ledgerForm(list,x))));
 }
