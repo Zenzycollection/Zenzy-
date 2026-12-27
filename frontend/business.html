@@ -2025,6 +2025,10 @@ async function costLoadHistory(){
   }
 }
 
+// Expose costing functions to HTML buttons
+window.costSave = costSave;
+window.costLoadHistory = costLoadHistory;
+
 // ---------- MENU: every button by its label ----------
 const MAP={'product costing':'costing','dashboard':'dashboard','super admin':'dashboard','products':'products','expired products':'na','low stocks':'low',
 'category':'cat','sub category':'cat','brands':'na','units':'units','variant attributes':'variants','warranties':'na','print barcode':'barcode','print qr code':'qr',
