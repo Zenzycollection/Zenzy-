@@ -1628,6 +1628,12 @@ function show(name){
   document.querySelectorAll('.module-page').forEach(x=>x.classList.remove('active'));
   $(name)?.classList.add('active');
   if(name==='dashboard')return;
+
+if(name==='costing'){
+  costInit();
+  $('sidebar').classList.remove('open');
+  return;
+}
   const pc=[{label:'Product',value:x=>x.name},{label:'SKU',value:x=>x.sku},{label:'Category',value:x=>x.category},{label:'Buy',value:x=>money(x.costPrice)},{label:'Sell',value:x=>money(x.sellingPrice)},{label:'Stock',value:x=>x.stock},{label:'Status',value:x=>x.stock<=x.lowStockAt?'Low Stock':'Available'}];
 if(name==='products'){
     let rows=allProducts;
