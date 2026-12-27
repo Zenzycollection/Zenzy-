@@ -920,24 +920,30 @@ function renderDashboard(){
     ]
   );
 
-  $('recentPurchases').innerHTML=makeTable(
-    purchases.slice().reverse().slice(0,6),
-    [
-      {label:'Purchase',value:x=>x.purchaseNo},
-      {label:'Supplier',value:x=>x.supplierName},
-      {label:'Amount',value:x=>money(x.total)},
-      {label:'Due',value:x=>money(x.due)}
-    ]
-  );
+    const recent=(list,key)=>list.slice().sort((a,b)=>new Date(b[key])-new Date(a[key])).slice(0,6);
 
-  $('recentExpenses').innerHTML=makeTable(
-    d.expenses.slice().reverse().slice(0,6),
-    [
-      {label:'Expense',value:x=>x.title},
-      {label:'Category',value:x=>x.category},
-      {label:'Amount',value:x=>money(x.amount)}
-    ]
-  );
+  $('recentSales').innerHTML=makeTable(recent(sales,'saleDate'),[
+    {label:'Date',value:x=>dateValue(x.saleDate)},
+    {label:'Invoice',value:x=>x.saleNo},
+    {label:'Customer',value:x=>x.customerName},
+    {label:'Amount',value:x=>money(x.total)},
+    {label:'Status',value:x=>x.status}
+  ]);
+
+  $('recentPurchases').innerHTML=makeTable(recent(purchases,'purchaseDate'),[
+    {label:'Date',value:x=>dateValue(x.purchaseDate)},
+    {label:'Purchase',value:x=>x.purchaseNo},
+    {label:'Supplier',value:x=>x.supplierName},
+    {label:'Amount',value:x=>money(x.total)},
+    {label:'Due',value:x=>money(x.due)}
+  ]);
+
+  $('recentExpenses').innerHTML=makeTable(recent(d.expenses,'expenseDate'),[
+    {label:'Date',value:x=>dateValue(x.expenseDate)},
+    {label:'Expense',value:x=>x.title},
+    {label:'Category',value:x=>x.category},
+    {label:'Amount',value:x=>money(x.amount)}
+  ]);
 
   $('lowStockTable').innerHTML=makeTable(
     low.slice(0,10),
