@@ -1590,7 +1590,7 @@ function billForm(kind){
     inp('Date','date',today(),'date')+party+'<label>Items</label><div id="zl"></div><button type="button" class="zbtn g s" id="za" style="margin-top:6px">+ Add item</button>'+
     (sale?inp('Discount ₹','discount','0','number')+'<label>Payment method</label><select name="pm">'+opts([['cash','Cash'],['upi','UPI'],['card','Card']])+'</select>'
          :inp('Extra cost ₹','extra','0','number'))+
-    inp('Paid amount ₹ (blank = full)','paid','','number')+'<div id="zt" style="margin-top:8px;font-weight:700"></div>',
+    inp(sale?'Paid amount ₹ (blank = full)':'Paid amount ₹ (blank = 0)','paid','','number')+'<div id="zt" style="margin-top:8px;font-weight:700"></div>',
     async m=>{
       const items=[...m.querySelectorAll('.zi')].map(r=>({product:r.querySelector('select').value,quantity:+r.querySelector('.q').value,
         [sale?'unitPrice':'unitCost']:+r.querySelector('.p').value})).filter(i=>i.product);
