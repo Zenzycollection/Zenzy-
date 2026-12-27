@@ -1832,7 +1832,8 @@ function costRead(){
     data[key] = Number($(costId(key)).value || 0);
   });
 
-  data.product = $('costProduct').value;
+    data.product = $('costProduct').value;
+  data.quality = $('cpQuality').value;
   data.notes = $('cpNotes').value;
 
   return data;
