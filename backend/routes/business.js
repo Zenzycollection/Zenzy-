@@ -397,7 +397,8 @@ router.post('/purchases', asyncRoute(async (req, res) => {
           amount: paid,
           method: clean(b.paymentMethod) || 'cash',
           reference: purchase[0].purchaseNo,
-          description: 'Supplier purchase payment'
+                    description: 'Supplier purchase payment',
+          date: b.purchaseDate || new Date()
         }], { session });
       }
     });
