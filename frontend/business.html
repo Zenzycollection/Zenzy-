@@ -1867,7 +1867,8 @@ function costInit(){
       costCalculate();
     });
 
-    $('costing').addEventListener('input',costCalculate);
+      $('costing').addEventListener('input',costCalculate);
+  $('cpQuality').addEventListener('change',costCalculate);
     costInitialized = true;
   }
 
