@@ -1866,6 +1866,82 @@ function saleEdit(x){
     });
   m.querySelector('#za').onclick=()=>m.querySelector('#zl').insertAdjacentHTML('beforeend',rowHtml({}));
 }
+window.zzC={};window.zzM={};
+function zzDraw(key,cv,cfg){if(zzC[key])zzC[key].destroy();delete zzC[key];if(window.Chart)zzC[key]=new Chart(cv,cfg);}
+function zzCard(box,title,h){
+  const c=document.createElement('div');
+  c.style.cssText='border:1px solid #eef0f4;border-radius:16px;padding:14px;margin-bottom:16px;background:#fff;box-shadow:0 6px 20px #0f172a0f;min-width:0';
+  c.innerHTML='<div style="font-size:12px;font-weight:700;color:#667;margin-bottom:8px">'+title+'</div><div class="zh"></div><div style="height:'+(h||230)+'px;position:relative"><canvas></canvas></div>';
+  box.appendChild(c);return c;
+}
+const zzMoney={callback:v=>Math.abs(v)>=1000?'₹'+v/1000+'K':'₹'+v,maxTicksLimit:5};
+function zzTrend(box,key,title,series,range){
+  const card=zzCard(box,title),head=card.querySelector('.zh');
+  const draw=()=>{
+    const mode=zzM[key]||'daily';
+    const bucket=s=>{const d=new Date(s+'T00:00:00Z');if(mode==='weekly')d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+      const k=d.toISOString().slice(0,10);return mode==='monthly'?k.slice(0,7):mode==='yearly'?k.slice(0,4):k;};
+    const dates=series.flatMap(s=>s.points.map(p=>p[0])).sort();
+    const end=new Date((range.to||today())+'T00:00:00Z'),d=new Date((range.from||dates[0]||today())+'T00:00:00Z'),keys=[];
+    for(;d<=end;d.setUTCDate(d.getUTCDate()+1)){const k=bucket(d.toISOString().slice(0,10));if(keys[keys.length-1]!==k)keys.push(k);}
+    const shown=keys.slice(-{daily:30,weekly:12,monthly:12,yearly:5}[mode]);
+    const sets=series.map(s=>{const t={};s.points.forEach(p=>{const k=bucket(p[0]);t[k]=(t[k]||0)+p[1];});
+      return {label:s.name,data:shown.map(k=>t[k]||0),borderColor:s.color,backgroundColor:s.color+'22',fill:true,borderWidth:3,cubicInterpolationMode:'monotone',pointRadius:shown.length>12?0:4,pointHoverRadius:6};});
+    const label=k=>mode==='yearly'?k:new Date((mode==='monthly'?k+'-01':k)+'T00:00:00Z').toLocaleDateString('en-IN',mode==='monthly'?{month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
+    head.innerHTML='<div style="margin-bottom:8px">'+sets.map(s=>'<span style="display:inline-block;margin-right:14px;font-size:17px;font-weight:800;color:'+s.borderColor+'">'+money(s.data.reduce((a,b)=>a+b,0))+' <small style="font-size:10px;color:#889">'+s.label+'</small></span>').join('')+'</div>'+
+      '<div style="display:flex;gap:4px;background:#f1f3f6;border-radius:10px;padding:4px;margin-bottom:10px">'+['daily','weekly','monthly','yearly'].map(m=>'<button data-m="'+m+'" style="flex:1;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:600;text-transform:capitalize;'+(m===mode?'background:#fff;color:#e8861a;box-shadow:0 2px 8px #0002':'background:transparent;color:#667')+'">'+m+'</button>').join('')+'</div>';
+    head.querySelectorAll('button').forEach(b=>b.onclick=()=>{zzM[key]=b.dataset.m;draw();});
+    zzDraw(key,card.querySelector('canvas'),{type:'line',data:{labels:shown.map(label),datasets:sets},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.raw)}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,maxRotation:0}},y:{border:{display:false},grid:{color:'#f0f1f3'},ticks:zzMoney}}}});
+  };
+  draw();
+}
+function zzGroup(box,key,title,list,name,value,type){
+  const t={};list.forEach(x=>{const k=name(x)||'Other';t[k]=(t[k]||0)+Number(value(x)||0);});
+  const e=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!e.length)return;
+  const ring=type==='doughnut';
+  zzDraw(key,zzCard(box,title).querySelector('canvas'),{type,data:{labels:e.map(a=>a[0]),datasets:[{data:e.map(a=>a[1]),borderRadius:ring?0:8,borderWidth:ring?3:0,backgroundColor:['#f29b38','#2361e8','#159b89','#123451','#df6262','#8b5cf6','#94a3b8']}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:ring?'x':'y',plugins:{legend:{display:ring,position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+money(c.raw)}}},
+      scales:ring?{}:{x:{grid:{color:'#f0f1f3'},ticks:zzMoney},y:{grid:{display:false}}}}});
+}
+const zzPts=(list,date,value)=>list.map(x=>[dateValue(x[date]),Number(value(x)||0)]);
+const zzOk=list=>list.filter(x=>!['cancelled','returned'].includes(x.status));
+async function zzCharts(id,el){
+  if(!['purchases','expenses','ledger'].includes(id))return;
+  const box=document.createElement('div');
+  el.insertBefore(box,el.querySelector('.panel'));
+  const r=window['r_'+id]||{},f=(l,d)=>l.filter(x=>inDates(id,dateValue(x[d])));
+  if(id==='purchases')zzTrend(box,'pur','Purchase trend',[{name:'Purchases',color:'#159b89',points:zzPts(zzOk(f(allPurchases,'purchaseDate')),'purchaseDate',x=>x.total)}],r);
+  if(id==='expenses')zzTrend(box,'exp','Expense trend',[{name:'Expenses',color:'#df6262',points:zzPts(f(allExpenses,'expenseDate'),'expenseDate',x=>x.amount)}],r);
+  if(id==='ledger'){
+    const rows=f((await api('/ledger')).items,'date').filter(x=>!window.ledCat||x.category===window.ledCat);
+    const s=(t,name,color)=>({name,color,points:zzPts(rows.filter(x=>x.type===t),'date',x=>x.amount)});
+    zzTrend(box,'led','Credit / Debit trend',[s('credit','Credit','#159b72'),s('debit','Debit','#df6262')],r);
+  }
+}
+window.zzCharts=zzCharts;
+function zzDash(){
+  let box=$('zzDash');
+  if(!box){box=document.createElement('div');box.id='zzDash';box.style.marginTop='16px';$('dashboard').appendChild(box);}
+  box.innerHTML='';
+  const d=getFiltered(),sales=zzOk(d.sales),pur=zzOk(d.purchases),exp=d.expenses;
+  const range={from:$('fromDate').value,to:$('toDate').value};
+  const profit=x=>(x.subtotal||0)-(x.discount||0)-(x.items||[]).reduce((a,i)=>a+i.quantity*(i.unitCost||0),0);
+  const sp={name:'Sales',color:'#f29b38',points:zzPts(sales,'saleDate',x=>x.total)};
+  const pp={name:'Purchases',color:'#159b89',points:zzPts(pur,'purchaseDate',x=>x.total)};
+  const ep={name:'Expenses',color:'#df6262',points:zzPts(exp,'expenseDate',x=>x.amount)};
+  zzTrend(box,'dAll','Sales vs Purchases vs Expenses',[sp,pp,ep],range);
+  zzTrend(box,'dPro','Net profit (estimate)',[{name:'Profit after expenses',color:'#2361e8',points:zzPts(sales,'saleDate',profit).concat(zzPts(exp,'expenseDate',x=>-x.amount))}],range);
+  zzGroup(box,'gPay','Payment mode',sales,x=>(x.paymentMethod||'cash').toUpperCase(),x=>x.paid,'doughnut');
+  zzGroup(box,'gExp','Expense by category',exp,x=>x.category,x=>x.amount,'doughnut');
+  zzGroup(box,'gPro','Top selling products',sales.flatMap(x=>x.items||[]),i=>i.name,i=>i.total,'bar');
+  zzGroup(box,'gSup','Purchase by supplier',pur,x=>x.supplierName,x=>x.total,'bar');
+}
+const zzOld=window.renderDashboard;
+window.renderDashboard=()=>{zzOld();zzDash();};
 window.__zshow=show;
 function returnForm(kind){
   const sale=kind==='sale',src=sale?allSales:allPurchases;
