@@ -96,7 +96,8 @@ function calculate(b, product) {
   return {
     ...d,
     product: product._id,
-    productName: product.name,
+        productName: product.name,
+    quality: b.quality,
     sku: product.sku,
     category: product.category,
     landedCost: round(landedCost),
