@@ -1799,6 +1799,227 @@ $('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){window.__pq
 window.openModule=function(n){filterMode='';show(n);$('sidebar').classList.remove('open');};
 document.addEventListener('click',e=>{const sb=$('sidebar');if(!sb.classList.contains('open'))return;if(e.target.closest('#sidebar')||e.target.closest('.menu-toggle'))return;sb.classList.remove('open');});
 
+// ===== PRODUCT COSTING & PRICING =====
+
+const costFields = [
+  'purchasePrice','quantity',
+  'transport','loading','travel','otherBatchCost',
+  'rent','salaries','electricity','marketing',
+  'team','internet','maintenance','otherMonthly',
+  'expectedMonthlyUnits','packaging','otherUnitCost',
+  'feePercent','marginPercent','minimumMargin',
+  'discountPercent','gstRate','purchaseTaxCost'
+];
+
+let costInitialized = false;
+let costValid = false;
+
+function costId(key){
+  return 'cp'+key.charAt(0).toUpperCase()+key.slice(1);
+}
+
+function costRead(){
+  const data = {};
+
+  costFields.forEach(key=>{
+    data[key] = Number($(costId(key)).value || 0);
+  });
+
+  data.product = $('costProduct').value;
+  data.notes = $('cpNotes').value;
+
+  return data;
+}
+
+function costInit(){
+  const select = $('costProduct');
+  const previous = select.value;
+
+  select.innerHTML =
+    '<option value="">Select product</option>' +
+    allProducts.map(p=>
+      '<option value="'+esc(p._id)+'">'+
+      esc(p.name)+' · '+esc(p.sku)+
+      '</option>'
+    ).join('');
+
+  select.value = previous;
+
+  if(!costInitialized){
+    select.addEventListener('change',()=>{
+      const p = allProducts.find(
+        x=>x._id===select.value
+      );
+
+      if(p){
+        $('cpPurchasePrice').value = p.costPrice || 0;
+        $('cpGstRate').value = p.gstRate || 0;
+      }
+
+      costCalculate();
+    });
+
+    $('costing').addEventListener('input',costCalculate);
+    costInitialized = true;
+  }
+
+  costCalculate();
+  costLoadHistory();
+}
+
+function costCalculate(){
+  const d = costRead();
+
+  const monthly =
+    d.rent+d.salaries+d.electricity+
+    d.marketing+d.team+d.internet+
+    d.maintenance+d.otherMonthly;
+
+  const batch =
+    d.transport+d.loading+d.travel+d.otherBatchCost;
+
+  const validNumbers = costFields.every(
+    k=>Number.isFinite(d[k]) &&
+       d[k]>=0 && d[k]<=100000000
+  );
+
+  const valid =
+    validNumbers &&
+    d.purchasePrice>0 &&
+    Number.isInteger(d.quantity) &&
+    d.quantity>0 &&
+    Number.isInteger(d.expectedMonthlyUnits) &&
+    d.expectedMonthlyUnits>0 &&
+    d.marginPercent+d.feePercent<100 &&
+    d.minimumMargin+d.feePercent<100 &&
+    d.minimumMargin<=d.marginPercent &&
+    d.discountPercent<100 &&
+    d.gstRate<=100;
+
+  costValid = valid && !!d.product;
+  $('cpSave').disabled = !costValid;
+
+  const outputIds = [
+    'cpRecommended','cpLanded','cpOverheadUnit',
+    'cpFull','cpBreakEven','cpMinimum','cpList',
+    'cpProfit','cpWithGst'
+  ];
+
+  $('cpOverhead').textContent = money(monthly);
+
+  if(!valid){
+    outputIds.forEach(id=>$(id).textContent='—');
+    $('cpMessage').textContent =
+      'Enter valid costs, quantities and percentages.';
+    return;
+  }
+
+  const up = n=>Math.ceil(n*100)/100;
+
+  const landed =
+    d.purchasePrice+d.purchaseTaxCost+
+    batch/d.quantity;
+
+  const overhead = monthly/d.expectedMonthlyUnits;
+
+  const full =
+    landed+overhead+d.packaging+d.otherUnitCost;
+
+  const priceFor = margin=>
+    up(full/(1-(margin+d.feePercent)/100));
+
+  const recommended = priceFor(d.marginPercent);
+  const minimum = priceFor(d.minimumMargin);
+  const breakEven = priceFor(0);
+  const list = up(recommended/(1-d.discountPercent/100));
+
+  const profit =
+    recommended*(1-d.feePercent/100)-full;
+
+  $('cpLanded').textContent = money(landed);
+  $('cpOverheadUnit').textContent = money(overhead);
+  $('cpFull').textContent = money(full);
+  $('cpBreakEven').textContent = money(breakEven);
+  $('cpMinimum').textContent = money(minimum);
+  $('cpRecommended').textContent = money(recommended);
+  $('cpList').textContent = money(list);
+  $('cpProfit').textContent = money(profit);
+  $('cpWithGst').textContent =
+    money(recommended*(1+d.gstRate/100));
+
+  $('cpMessage').textContent = d.product
+    ? 'Calculation ready to save.'
+    : 'Select a product to save.';
+}
+
+async function costSave(){
+  costCalculate();
+  if(!costValid)return;
+
+  const btn = $('cpSave');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  try{
+    const r = await fetch('/api/costing',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        Authorization:'Bearer '+token
+      },
+      body:JSON.stringify(costRead())
+    });
+
+    const data = await r.json();
+
+    if(!r.ok)
+      throw Error(data.error||'Unable to save calculation.');
+
+    $('cpMessage').textContent =
+      'Calculation saved successfully.';
+
+    await costLoadHistory();
+
+  }catch(e){
+    $('cpMessage').textContent = e.message;
+  }finally{
+    btn.textContent = 'Save Calculation';
+    btn.disabled = !costValid;
+  }
+}
+
+async function costLoadHistory(){
+  const box = $('costHistory');
+  box.textContent = 'Loading history...';
+
+  try{
+    const r = await fetch('/api/costing',{
+      headers:{Authorization:'Bearer '+token}
+    });
+
+    const data = await r.json();
+
+    if(!r.ok)
+      throw Error(data.error||'Unable to load history.');
+
+    box.innerHTML = makeTable(data.items||[],[
+      {
+        label:'Date',
+        value:x=>new Date(x.createdAt).toLocaleDateString('en-IN')
+      },
+      {label:'Product',value:x=>x.productName},
+      {label:'Purchase',value:x=>money(x.purchasePrice)},
+      {label:'Actual Cost',value:x=>money(x.fullCost)},
+      {label:'Selling Price',value:x=>money(x.recommendedPrice)},
+      {label:'Profit / Unit',value:x=>money(x.profitPerUnit)},
+      {label:'Margin',value:x=>x.marginPercent+'%'}
+    ]);
+
+  }catch(e){
+    box.textContent = e.message;
+  }
+}
+
 // ---------- MENU: every button by its label ----------
 const MAP={'product costing':'costing','dashboard':'dashboard','super admin':'dashboard','products':'products','expired products':'na','low stocks':'low',
 'category':'cat','sub category':'cat','brands':'na','units':'units','variant attributes':'variants','warranties':'na','print barcode':'barcode','print qr code':'qr',
