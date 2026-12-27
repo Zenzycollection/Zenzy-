@@ -1214,9 +1214,6 @@ return '<button class="zbtn g s" onclick="__zf['+a+']()">Edit</button> '+
   if(name==='na')put('na','Not available','','<p>This feature is not set up yet.</p>');
 }
 const today=()=>new Date().toLocaleDateString('en-CA');
-      if(name==='na')put('na',window.__naTitle||'Not available','','<p style="padding:24px;color:#777">This feature is not set up yet.</p>');,'Suppliers',btn('+ Add Supplier',()=>personForm('supplier')),rowBtns(allSuppliers,['name','phone','email','address','gstin','notes'].map(k=>({label:k.toUpperCase(),value:x=>x[k]||'-'})),s=>btn('Edit',()=>personForm('supplier',s))));'na',window.__naTitle||'Not available','','<p style="padding:24px;color:#777">This feature is not set up in Zenzy yet (it needs its own data, which does not exist in the database). Products, stock, sales, purchases, returns, customers, suppliers, expenses and accounts are all fully working.</p>');
-}
-const today=()=>new Date().toLocaleDateString('en-CA');
 function cats(key,base,used){
   const s=JSON.parse(localStorage.getItem(key)||'null')||base;
   return [...new Set([...s,...used.filter(Boolean)])];
