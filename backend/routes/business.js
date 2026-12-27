@@ -1370,6 +1370,14 @@ router.put('/ledger/:id', asyncRoute(async (req, res) => {
   res.json({ item: await Ledger.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }) });
 }));
 
+router.put('/purchases/:id', asyncRoute(async (req, res) => {
+  const b = {};
+  ['purchaseDate', 'invoiceNo'].forEach(k => { if (req.body[k] !== undefined) b[k] = req.body[k]; });
+  const item = await Purchase.findByIdAndUpdate(req.params.id, b, { new: true, runValidators: true });
+  if (!item) return res.status(404).json({ error: 'Purchase not found.' });
+  res.json({ item });
+}));
+
 module.exports = router;
 
 
