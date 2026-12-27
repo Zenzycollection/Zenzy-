@@ -1213,6 +1213,82 @@ return '<button class="zbtn g s" onclick="__zf['+a+']()">Edit</button> '+
   if(name==='barcode'||name==='qr')labelPage(name);
   if(name==='na')put('na',window.__naTitle||'Not available','','<p style="padding:24px;color:#777">This feature is not set up in Zenzy yet (it needs its own data, which does not exist in the database). Products, stock, sales, purchases, returns, customers, suppliers, expenses and accounts are all fully working.</p>');
 }
+const today=()=>new Date().toLocaleDateString('en-CA');
+function cats(key,base,used){
+  const s=JSON.parse(localStorage.getItem(key)||'null')||base;
+  return [...new Set([...s,...used.filter(Boolean)])];
+}
+function catField(list,sel){
+  return '<label>Category</label><select name="category" onchange="this.nextElementSibling.style.display=this.value===\'+\'?\'block\':\'none\'">'+
+    opts([...list.map(c=>[c,c]),['+','+ Add custom']],sel||list[0])+'</select><input name="custom" placeholder="New category" style="display:none">';
+}
+function pickCat(m,key,list){
+  const c=v(m,'category')==='+'?v(m,'custom'):v(m,'category');
+  if(!c)throw Error('Category likho.');
+  localStorage.setItem(key,JSON.stringify([...new Set([...list,c])]));
+  return c;
+}
+function dateBar(id){
+  const r=window['r_'+id]||{};
+  return '<input type="date" value="'+(r.from||'')+'" onchange="setRange(\''+id+'\',\'from\',this.value)"> <input type="date" value="'+(r.to||'')+'" onchange="setRange(\''+id+'\',\'to\',this.value)"> ';
+}
+window.setRange=(id,k,val)=>{(window['r_'+id]=window['r_'+id]||{})[k]=val;show(id);};
+const inDates=(id,d)=>{const r=window['r_'+id]||{};return (!r.from||d>=r.from)&&(!r.to||d<=r.to);};
+
+const EK='zz_expcats',EB=['Shop Rent','Tea','Electricity','Other'];
+const expCats=()=>cats(EK,EB,allExpenses.map(x=>x.category));
+function expensePage(){
+  const rows=allExpenses.filter(x=>inDates('expenses',dateValue(x.expenseDate))).sort((a,b)=>new Date(b.expenseDate)-new Date(a.expenseDate));
+  const days={};rows.forEach(x=>{const d=dateValue(x.expenseDate);days[d]=(days[d]||0)+x.amount;});
+  put('expenses','Expenses',dateBar('expenses')+btn('Edit Categories',editCats)+' '+btn('+ Add Expense',()=>expenseForm2()),
+    rowBtns(rows,[{label:'Date',value:x=>dateValue(x.expenseDate)},{label:'Title',value:x=>x.title},{label:'Category',value:x=>x.category},{label:'Amount',value:x=>money(x.amount)}],x=>btn('Edit',()=>expenseForm2(x)))+
+    '<h3>Date wise total: '+money(sum(rows,'amount'))+'</h3>'+makeTable(Object.entries(days),[{label:'Date',value:x=>x[0]},{label:'Total',value:x=>money(x[1])}]));
+}
+function expenseForm2(e){
+  e=e||{};const list=expCats();
+  modal(e._id?'Edit Expense':'Add Expense',
+    inp('Date','date',e.expenseDate?dateValue(e.expenseDate):today(),'date')+inp('Title *','title',e.title)+catField(list,e.category)+inp('Amount *','amount',e.amount,'number')+
+    '<label>Payment method</label><select name="paymentMethod">'+opts([['cash','Cash'],['upi','UPI'],['bank','Bank'],['card','Card']],e.paymentMethod)+'</select>'+inp('Notes','notes',e.notes),
+    async m=>{
+      const b={title:v(m,'title'),category:pickCat(m,EK,list),amount:+v(m,'amount'),paymentMethod:v(m,'paymentMethod'),notes:v(m,'notes'),expenseDate:v(m,'date')||today()};
+      if(!b.title||!(b.amount>0))throw Error('Title aur amount bharo.');
+      let id=e._id;
+      if(!id){const d=await send('POST','/expenses',b);id=[].concat(d.item)[0]._id;}
+      await send('PUT','/expenses/'+id,b);
+    });
+}
+function editCats(){
+  const list=expCats();
+  modal('Edit Category',
+    '<label>Category</label><select name="old">'+opts(list.map(c=>[c,c]))+'</select>'+inp('New name','name',''),
+    async m=>{
+      const old=v(m,'old'),name=v(m,'name');
+      if(!name)throw Error('Naya naam likho.');
+      for(const x of allExpenses.filter(x=>x.category===old))await send('PUT','/expenses/'+x._id,{category:name});
+      localStorage.setItem(EK,JSON.stringify([...new Set(list.map(c=>c===old?name:c))]));
+    });
+}
+
+const LK='zz_ledcats';
+async function ledgerPage(){
+  const all=(await api('/ledger')).items;
+  const rows=all.filter(x=>inDates('ledger',dateValue(x.date)));
+  const total=t=>sum(rows.filter(x=>x.type===t),'amount');
+  const list=cats(LK,['Customer','Supplier','Other'],all.map(x=>x.category));
+  put('ledger','Credit / Debit',dateBar('ledger')+btn('+ Add Entry',()=>ledgerForm(list)),
+    '<h3>Credit: '+money(total('credit'))+' | Debit: '+money(total('debit'))+' | Balance: '+money(total('credit')-total('debit'))+'</h3>'+
+    rowBtns(rows,[{label:'Date',value:x=>dateValue(x.date)},{label:'Name',value:x=>x.name},{label:'Category',value:x=>x.category},{label:'Type',value:x=>x.type},{label:'Amount',value:x=>money(x.amount)},{label:'Notes',value:x=>x.notes||'-'}],x=>btn('Edit',()=>ledgerForm(list,x))));
+}
+function ledgerForm(list,e){
+  e=e||{};
+  modal(e._id?'Edit Entry':'Add Entry',
+    inp('Date','date',e.date?dateValue(e.date):today(),'date')+inp('Name *','name',e.name)+catField(list,e.category)+
+    '<label>Type</label><select name="type">'+opts([['credit','Credit'],['debit','Debit']],e.type)+'</select>'+inp('Amount *','amount',e.amount,'number')+inp('Notes','notes',e.notes),
+    async m=>{
+      const b={date:v(m,'date')||today(),name:v(m,'name'),category:pickCat(m,LK,list),type:v(m,'type'),amount:+v(m,'amount'),notes:v(m,'notes')};
+      await send(e._id?'PUT':'POST','/ledger'+(e._id?'/'+e._id:''),b);
+    });
+}
 window.__zshow=show;
 function returnForm(kind){
   const sale=kind==='sale',src=sale?allSales:allPurchases;
