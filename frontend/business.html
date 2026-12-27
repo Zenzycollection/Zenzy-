@@ -1664,7 +1664,7 @@ return '<button class="zbtn g s" onclick="__zf['+a+']()">Edit</button> '+
        '<button class="zbtn g s" onclick="__zf['+d+']()">Delete</button>';});})());
   }
   if(name==='stock')put('stock','Stock',btn('+ Adjust Stock',()=>stockForm()),makeTable(allProducts,[{label:'Product',value:x=>x.name},{label:'SKU',value:x=>x.sku},{label:'Stock',value:x=>x.stock},{label:'Alert at',value:x=>x.lowStockAt}]));
-  if(name==='sales')put('sales','Sales',btn('+ New Sale (POS)',()=>billForm('sale')),makeTable(allSales,[{label:'Invoice',value:x=>x.saleNo},{label:'Customer',value:x=>x.customerName},{label:'Date',value:x=>dateValue(x.saleDate)},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Status',value:x=>x.status}]));
+    if(name==='sales')salePage();'sales','Sales',btn('+ New Sale (POS)',()=>billForm('sale')),makeTable(allSales,[{label:'Invoice',value:x=>x.saleNo},{label:'Customer',value:x=>x.customerName},{label:'Date',value:x=>dateValue(x.saleDate)},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Status',value:x=>x.status}]));
     if(name==='purchases')purchasePage();
   if(name==='customers')put('customers','Customers',btn('+ Add Customer',()=>personForm('customer')),makeTable(allCustomers,[{label:'Name',value:x=>x.name},{label:'Phone',value:x=>x.phone},{label:'Email',value:x=>x.email}]));
   if(name==='suppliers')put('suppliers','Suppliers',btn('+ Add Supplier',()=>personForm('supplier')),rowBtns(allSuppliers,['name','phone','email','address','gstin','notes'].map(k=>({label:k.toUpperCase(),value:x=>x[k]||'-'})),s=>btn('Edit',()=>personForm('supplier',s))));
