@@ -356,7 +356,8 @@ router.post('/purchases', asyncRoute(async (req, res) => {
   try {
     await session.withTransaction(async () => {
       purchase = await Purchase.create([{
-        purchaseNo: makeNo('PUR'),
+                purchaseNo: makeNo('PUR'),
+        purchaseDate: b.purchaseDate || new Date(),
         supplier: supplier._id,
         supplierName: supplier.name,
         invoiceNo: clean(b.invoiceNo),
