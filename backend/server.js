@@ -60,6 +60,7 @@ app.post('/api/contact', (req, res) => {
 app.use('/api/auth', require('./routes/auth'));
 
 // Business management APIs
+app.use('/api/costing', needDb, require('./routes/costing'));
 app.use('/api/business', needDb, require('./routes/business'));
 app.use('/api/articles', needDb, require('./routes/articles'));
 app.use('/api/newsletter', needDb, require('./routes/newsletter'));
