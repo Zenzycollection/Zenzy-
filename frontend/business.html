@@ -1053,7 +1053,7 @@ async function showStockHistory(id){
           ' | Qty: ' + x.quantity +
           ' | ' + x.beforeStock + ' → ' + x.afterStock +
           (x.notes ? ' | ' + x.notes : '')
-        ).join('\\n')
+        ).join('\n')
       : 'No stock history found.';
 
     alert('STOCK HISTORY\\n\\n' + content);
