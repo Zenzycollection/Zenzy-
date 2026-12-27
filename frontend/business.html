@@ -2019,7 +2019,8 @@ async function costLoadHistory(){
         label:'Date',
         value:x=>new Date(x.createdAt).toLocaleDateString('en-IN')
       },
-      {label:'Product',value:x=>x.productName},
+            {label:'Product',value:x=>x.productName},
+      {label:'Quality',value:x=>x.quality || 'Quality 1'},
       {label:'Purchase',value:x=>money(x.purchasePrice)},
       {label:'Actual Cost',value:x=>money(x.fullCost)},
       {label:'Selling Price',value:x=>money(x.recommendedPrice)},
