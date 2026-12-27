@@ -1918,7 +1918,7 @@ function zzDash(){
     const low=document.querySelector('#dashboard .lower-grid'),mid=document.querySelector('#dashboard .middle-grid'),info=mid.children[1];
     mid.style.gridTemplateColumns='1fr';info.style.marginBottom='16px';
     low.before(box,info);
-  }box.style.marginTop='16px';$('dashboard').appendChild(box);}
+  }
   box.innerHTML='';
   const d=getFiltered(),sales=zzOk(d.sales),pur=zzOk(d.purchases),exp=d.expenses;
   const range={from:$('fromDate').value,to:$('toDate').value};
