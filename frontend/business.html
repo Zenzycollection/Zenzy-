@@ -1942,6 +1942,28 @@ function zzDash(){
 }
 const zzOld=window.renderDashboard;
 window.renderDashboard=()=>{zzOld();zzDash();};
+window.loadReports=async()=>{
+  const box=$('reportTable'),r=window.r_reports||{};
+  const range={from:r.from||$('fromDate').value,to:r.to||$('toDate').value};
+  try{
+    const d=await api('/reports?from='+range.from+'&to='+range.to);
+    const net=Number(d.netOperatingProfit||0),rev=Number(d.revenue||0);
+    const card=(l,v,c,icon)=>'<div style="border-radius:14px;padding:14px;color:#fff;background:'+c+';box-shadow:0 6px 16px #0f172a1f;min-width:0"><div style="font-size:11px;opacity:.9"><i class="fa-solid '+icon+'"></i> '+l+'</div><div style="font-size:19px;font-weight:800;margin-top:8px">'+money(v)+'</div></div>';
+    const margin=v=>rev?(v/rev*100).toFixed(1)+'%':'0%';
+    box.innerHTML='<div style="margin-bottom:14px">'+dateBar('reports')+'</div>'+
+      '<div style="border-radius:18px;padding:20px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,'+(net<0?'#7f1d1d,#df6262':'#123451,#159b89')+')"><div style="font-size:12px;opacity:.85">'+(net<0?'Operating Loss':'Operating Profit')+'</div><div style="font-size:32px;font-weight:800;margin:6px 0">'+money(net)+'</div><div style="font-size:11px;opacity:.85">Net margin '+margin(net)+' · Gross margin '+margin(Number(d.grossProfit||0))+'</div></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">'+card('Revenue',d.revenue,'#f29b38','fa-indian-rupee-sign')+card('COGS',d.cogs,'#64748b','fa-box')+card('Gross Profit',d.grossProfit,'#2361e8','fa-chart-line')+card('Expenses',d.expenses,'#df6262','fa-wallet')+'</div><div id="repCharts"></div>';
+    const g=$('repCharts'),f=(l,k)=>l.filter(x=>{const t=dateValue(x[k]);return t>=range.from&&t<=range.to;});
+    const sales=zzOk(f(allSales,'saleDate')),exp=f(allExpenses,'expenseDate');
+    const cost=x=>(x.items||[]).reduce((a,i)=>a+i.quantity*(i.unitCost||0),0);
+    const gross=x=>(x.subtotal||0)-(x.discount||0)-cost(x);
+    zzTrend(g,'rep','Profit trend',[
+      {name:'Gross profit',color:'#2361e8',points:zzPts(sales,'saleDate',gross)},
+      {name:'Expenses',color:'#df6262',points:zzPts(exp,'expenseDate',x=>x.amount)}],range);
+    zzGroup(g,'repMix','Where the revenue goes',[{n:'COGS',v:d.cogs},{n:'Expenses',v:d.expenses},{n:'Profit',v:Math.max(0,net)}].filter(x=>x.v>0),x=>x.n,x=>x.v,'doughnut');
+    zzGroup(g,'repExp','Expense by category',exp,x=>x.category,x=>x.amount,'bar');
+  }catch(e){box.textContent=e.message}
+};
 window.__zshow=show;
 function returnForm(kind){
   const sale=kind==='sale',src=sale?allSales:allPurchases;
