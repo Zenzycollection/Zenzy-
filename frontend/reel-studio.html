@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenzy Reel Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f7f5f0;color:#24211e;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#171717;color:#fff;padding:20px 5%;
+ display:flex;align-items:center;justify-content:space-between
+}
+.brand{font-family:Georgia,serif;letter-spacing:4px;font-size:22px}
+.brand small{display:block;font:10px Arial;letter-spacing:5px;margin-top:5px}
+a{color:inherit;text-decoration:none}
+main{max-width:1100px;margin:28px auto;padding:0 16px}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:36px;margin:8px 0}
+.eyebrow{color:#a47b43;font-size:11px;letter-spacing:3px;font-weight:bold}
+.subtitle{color:#777;line-height:1.5}
+.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.panel{
+ background:white;border:1px solid #e4ded3;
+ border-radius:20px;padding:22px;min-width:0
+}
+label{display:block;font-size:12px;font-weight:600;margin:16px 0 7px}
+input,select{
+ width:100%;padding:12px;border:1px solid #ddd5c9;
+ border-radius:10px;background:#fff;font:inherit
+}
+input[type=file]{font-size:13px}
+button,.back{
+ border:0;border-radius:10px;padding:13px 18px;
+ background:#171717;color:white;font-weight:600;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.gold{background:#ae8248;color:white}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumbs img{width:65px;height:85px;object-fit:cover;border-radius:8px}
+.preview{display:flex;align-items:center;flex-direction:column}
+canvas{
+ display:block;width:100%;max-width:300px;aspect-ratio:9/16;
+ background:#171717;border-radius:16px
+}
+video{width:100%;max-width:300px;border-radius:12px;margin-top:14px}
+#status{font-size:13px;color:#84612f;line-height:1.5}
+#download{display:block;background:#ae8248;color:white;
+ padding:13px 20px;border-radius:10px;text-align:center;margin-top:12px}
+[hidden]{display:none!important}
+progress{width:100%;accent-color:#ae8248}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .panel{padding:16px}
+ h1{font-size:28px}
+ .back{font-size:12px;padding:10px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ZENZY<small>COLLECTION</small></div>
+ <a class="back" href="/admin">← Dashboard</a>
+</header>
+<main>
+ <div class="eyebrow">CREATIVE WORKSPACE</div>
+ <h1>Zenzy Reel Studio</h1>
+ <p class="subtitle">Create branded fashion reels from product photos.</p>
+ <div class="layout">
+  <section class="panel">
+   <h2>Reel settings</h2>
+   <label for="photos">Product photos (1–10)</label>
+   <input id="photos" type="file" accept="image/*" multiple>
+   <div id="thumbs" class="thumbs"></div>
+   <label for="name">Product name</label>
+   <input id="name" value="Winter Collection">
+   <label for="price">Price / offer</label>
+   <input id="price" placeholder="Starting at ₹499">
+   <label for="tag">Promotional text</label>
+   <input id="tag" value="New arrivals are here">
+   <label for="logo">Brand logo (optional)</label>
+   <input id="logo" type="file" accept="image/*">
+   <label for="music">Background music (optional)</label>
+   <input id="music" type="file" accept="audio/*">
+   <label for="duration">Duration</label>
+   <select id="duration">
+    <option value="15">15 seconds</option>
+    <option value="20">20 seconds</option>
+    <option value="30">30 seconds</option>
+   </select>
+   <label for="style">Animation style</label>
+   <select id="style">
+    <option value="luxury">Luxury cinematic zoom</option>
+    <option value="pan">Fashion camera pan</option>
+    <option value="out">Smooth zoom out</option>
+   </select>
+   <label for="quality">Video resolution</label>
+   <select id="quality">
+    <option value="720">720 × 1280</option>
+    <option value="1080">1080 × 1920 (HD)</option>
+   </select>
+   <div class="actions">
+    <button id="previewBtn">▶ Preview</button>
+    <button class="gold" id="generate">Generate Reel</button>
+   </div>
+   <p id="status" role="status">Upload product photos to begin.</p>
+   <progress id="progress" value="0" max="100" hidden></progress>
+   <a id="download" hidden>Download Reel</a>
+  </section>
+  <section class="panel preview">
+   <div class="eyebrow">VERTICAL REEL PREVIEW</div>
+   <h2>9:16 Studio</h2>
+   <canvas id="canvas" width="720" height="1280"></canvas>
+   <video id="result" controls playsinline hidden></video>
+  </section>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas');
+const ctx=canvas.getContext('2d');
+let photos=[], logo=null, frame=0, busy=false, outputUrl='';
+let photoUrls=[], logoUrl='', musicUrl='';
+let audio=null, audioCtx=null;
+let photoLoad=Promise.resolve(), logoLoad=Promise.resolve();
+const status=t=>$('status').textContent=t;
+function loadImage(url){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();
+  im.onload=()=>resolve(im);
+  im.onerror=()=>reject(new Error('Image load failed'));
+  im.src=url;
+ });
+}
+$('photos').onchange=()=>{
+ cancelAnimationFrame(frame);
+ photoUrls.forEach(u=>URL.revokeObjectURL(u));
+ const files=Array.from($('photos').files).slice(0,10);
+ photoUrls=files.map(f=>URL.createObjectURL(f));
+ $('thumbs').replaceChildren();
+ photos=[];
+ photoLoad=Promise.all(photoUrls.map(loadImage)).then(images=>{
+  photos=images;
+  images.forEach(im=>{
+   const thumb=document.createElement('img');
+   thumb.src=im.src;
+   $('thumbs').appendChild(thumb);
+  });
+  status(images.length+' photos ready.');
+  draw(0);
+ }).catch(()=>status('Could not read an image. Try JPG or PNG.'));
+};
+$('logo').onchange=()=>{
+ if(logoUrl)URL.revokeObjectURL(logoUrl);
+ logo=null;
+ const file=$('logo').files[0];
+ if(!file){logoLoad=Promise.resolve();return}
+ logoUrl=URL.createObjectURL(file);
+ logoLoad=loadImage(logoUrl).then(im=>logo=im)
+ .catch(()=>status('Logo could not be loaded.'));
+};
+function cover(im,x,y,w,h,scale,pan){
+ const ratio=Math.max(w/im.width,h/im.height)*scale;
+ const iw=im.width*ratio, ih=im.height*ratio;
+ ctx.drawImage(im,x+(w-iw)/2+pan,y+(h-ih)/2,iw,ih);
+}
+function textFit(text,y,maxWidth,size,font,color){
+ let n=size;
+ ctx.font=`${n}px ${font}`;
+ while(ctx.measureText(text).width>maxWidth && n>12){
+  n--;ctx.font=`${n}px ${font}`;
+ }
+ ctx.fillStyle=color;ctx.fillText(text,canvas.width/2,y);
+}
+function draw(t){
+ const w=canvas.width,h=canvas.height;
+ ctx.fillStyle='#171717';ctx.fillRect(0,0,w,h);
+ if(!photos.length){
+  ctx.textAlign='center';ctx.fillStyle='#e3c99f';
+  ctx.font=`${w*.055}px Georgia`;
+  ctx.fillText('ZENZY COLLECTION',w/2,h/2);
+  return;
+ }
+ const dur=Number($('duration').value);
+ const pos=Math.min(t/dur*photos.length,photos.length-.00001);
+ const i=Math.max(0,Math.floor(pos)),p=pos-i;
+ const style=$('style').value;
+ const scale=style==='out'?1.18-.18*p:
+  style==='pan'?1.15:1+.14*p;
+ const pan=style==='pan'?(p-.5)*w*.12:0;
+ ctx.save();
+ ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+ cover(photos[i],0,0,w,h,scale,pan);
+ if(i>0 && p<.12){
+  ctx.globalAlpha=1-p/.12;
+  cover(photos[i-1],0,0,w,h,1.14,0);
+  ctx.globalAlpha=1;
+ }
+ ctx.restore();
+ const gradient=ctx.createLinearGradient(0,h*.48,0,h);
+ gradient.addColorStop(0,'rgba(0,0,0,0)');
+ gradient.addColorStop(1,'rgba(0,0,0,.88)');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+ ctx.textAlign='center';
+ if(logo){
+  const r=Math.min(w*.22/logo.width,h*.12/logo.height);
+  ctx.drawImage(logo,(w-logo.width*r)/2,h*.05,
+   logo.width*r,logo.height*r);
+ }else{
+  textFit('ZENZY COLLECTION',h*.085,w*.85,w*.045,
+   'Georgia','#fff');
+ }
+ textFit($('tag').value.toUpperCase(),h*.72,w*.86,w*.035,
+  'Arial','#e7c38a');
+ textFit($('name').value,h*.79,w*.88,w*.075,'Georgia','#fff');
+ textFit($('price').value,h*.85,w*.84,w*.048,'Arial','#fff');
+ ctx.fillStyle='#d3ad72';
+ ctx.fillRect(w*.42,h*.89,w*.16,3);
+ textFit('SHOP NOW',h*.94,w*.8,w*.03,'Arial','#fff');
+}
+function sizeCanvas(){
+ const w=Number($('quality').value);
+ canvas.width=w;canvas.height=Math.round(w*16/9);
+}
+function lock(on){
+ busy=on;
+ document.querySelectorAll('.panel input,.panel select,.panel button')
+ .forEach(el=>el.disabled=on);
+}
+function clearOutput(){
+ $('result').hidden=true;
+ $('result').removeAttribute('src');
+ $('result').load();
+ $('download').hidden=true;
+ if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=''}
+}
+$('previewBtn').onclick=async()=>{
+ await Promise.all([photoLoad,logoLoad]);
+ if(!photos.length){status('Upload photos first.');return}
+ cancelAnimationFrame(frame);
+ sizeCanvas();
+ const start=performance.now(),dur=Number($('duration').value);
+ status('Preview playing...');
+ function tick(now){
+  const t=(now-start)/1000;
+  draw(Math.min(t,dur));
+  if(t<dur)frame=requestAnimationFrame(tick);
+  else status('Preview complete.');
+ }
+ frame=requestAnimationFrame(tick);
+};
+$('generate').onclick=async()=>{
+ if(busy)return;
+ await Promise.all([photoLoad,logoLoad]);
+ if(!photos.length){status('Upload photos first.');return}
+ if(!window.MediaRecorder || !canvas.captureStream){
+  status('Video export is not supported in this browser. Try Chrome.');
+  return;
+ }
+ cancelAnimationFrame(frame);
+ clearOutput();sizeCanvas();draw(0);
+ lock(true);
+ $('progress').hidden=false;$('progress').value=0;
+ let stream=null, recorder=null, chunks=[], finished=false;
+ try{
+  stream=canvas.captureStream(30);
+  const music=$('music').files[0];
+  if(music){
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)throw new Error('Audio is not supported.');
+   audioCtx=new AC();
+   await audioCtx.resume();
+   const buffer=await audioCtx.decodeAudioData(await music.arrayBuffer());
+   audio=audioCtx.createBufferSource();
+   audio.buffer=buffer;audio.loop=true;
+   const dest=audioCtx.createMediaStreamDestination();
+   const gain=audioCtx.createGain();gain.gain.value=.8;
+   audio.connect(gain);gain.connect(dest);
+   dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  }
+  const types=[
+   'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+   'video/mp4',
+   'video/webm;codecs=vp9,opus',
+   'video/webm;codecs=vp8,opus',
+   'video/webm'
+  ];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw new Error('No supported video format.');
+  recorder=new MediaRecorder(stream,{
+   mimeType:mime,videoBitsPerSecond:8000000
+  });
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  function cleanup(){
+   cancelAnimationFrame(frame);
+   if(audio){try{audio.stop()}catch(e){} audio=null}
+   if(audioCtx){audioCtx.close();audioCtx=null}
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   lock(false);$('progress').hidden=true;
+  }
+  recorder.onerror=()=>{
+   finished=true;cleanup();status('Recording failed. Try 720p.');
+  };
+  recorder.onstop=()=>{
+   if(finished)return;
+   finished=true;
+   const type=recorder.mimeType||mime;
+   const blob=new Blob(chunks,{type});
+   cleanup();
+   if(!blob.size){status('Empty recording. Try again.');return}
+   const ext=type.includes('mp4')?'mp4':'webm';
+   outputUrl=URL.createObjectURL(blob);
+   $('result').src=outputUrl;$('result').hidden=false;
+   $('download').href=outputUrl;
+   $('download').download='Zenzy-Reel.'+ext;
+   $('download').textContent='Download '+ext.toUpperCase();
+   $('download').hidden=false;
+   status('Reel ready! Download your video.');
+  };
+  recorder.start(250);
+  if(audio)audio.start();
+  const start=performance.now(),dur=Number($('duration').value);
+  status('Generating reel... Keep this page open.');
+  function tick(now){
+   const t=(now-start)/1000;
+   draw(Math.min(t,dur));
+   $('progress').value=Math.min(100,t/dur*100);
+   if(t<dur)frame=requestAnimationFrame(tick);
+   else if(recorder.state==='recording')recorder.stop();
+  }
+  frame=requestAnimationFrame(tick);
+ }catch(e){
+  cancelAnimationFrame(frame);
+  if(audio){try{audio.stop()}catch(err){}audio=null}
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  lock(false);$('progress').hidden=true;
+  status('Export failed: '+e.message);
+ }
+};
+draw(0);
+</script>
+</body>
+</html>
