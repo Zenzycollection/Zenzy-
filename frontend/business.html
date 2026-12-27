@@ -326,6 +326,214 @@ td{color:#48515d}
 
 <div class="content">
 
+<section class="module-page" id="costing">
+
+  <div class="cost-heading">
+    <div>
+      <div class="cost-eyebrow">ZENZY RETAIL · PRICING</div>
+      <h1>Product Costing & Pricing</h1>
+      <p>Calculate actual product cost and profitable selling prices.</p>
+    </div>
+    <button type="button" class="cost-secondary"
+      onclick="costLoadHistory()">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      Refresh History
+    </button>
+  </div>
+
+  <div class="cost-layout">
+
+    <div class="cost-inputs">
+
+      <div class="cost-panel">
+        <h2><i class="fa-solid fa-shirt"></i> Product Details</h2>
+
+        <label>Select Product</label>
+        <select id="costProduct">
+          <option value="">Select product</option>
+        </select>
+
+        <div class="cost-grid">
+          <label>Purchase price / unit (₹)
+            <input id="cpPurchasePrice" type="number" min="0" step="0.01">
+          </label>
+
+          <label>Purchase quantity
+            <input id="cpQuantity" type="number" min="1" value="1">
+          </label>
+
+          <label>GST rate (%)
+            <input id="cpGstRate" type="number" min="0" max="100" value="0">
+          </label>
+
+          <label>Non-recoverable purchase tax / unit (₹)
+            <input id="cpPurchaseTaxCost" type="number" min="0" step="0.01" value="0">
+          </label>
+        </div>
+
+        <small>Purchase price should exclude GST. Add only non-recoverable purchase tax as a cost.</small>
+      </div>
+
+      <div class="cost-panel">
+        <h2><i class="fa-solid fa-truck"></i> Transportation & Purchase</h2>
+        <small>Enter total expenses for this purchase batch.</small>
+
+        <div class="cost-grid">
+          <label>Transportation (₹)
+            <input id="cpTransport" type="number" min="0" value="0">
+          </label>
+          <label>Loading / unloading (₹)
+            <input id="cpLoading" type="number" min="0" value="0">
+          </label>
+          <label>Fuel / travel (₹)
+            <input id="cpTravel" type="number" min="0" value="0">
+          </label>
+          <label>Other batch expenses (₹)
+            <input id="cpOtherBatchCost" type="number" min="0" value="0">
+          </label>
+        </div>
+      </div>
+
+      <div class="cost-panel">
+        <h2><i class="fa-solid fa-shop"></i> Monthly Business Expenses</h2>
+        <small>Allocate monthly overhead across expected monthly sales.</small>
+
+        <div class="cost-grid">
+          <label>Shop rent (₹)
+            <input id="cpRent" type="number" min="0" value="0">
+          </label>
+          <label>Employee salaries (₹)
+            <input id="cpSalaries" type="number" min="0" value="0">
+          </label>
+          <label>Electricity (₹)
+            <input id="cpElectricity" type="number" min="0" value="0">
+          </label>
+          <label>Marketing & advertising (₹)
+            <input id="cpMarketing" type="number" min="0" value="0">
+          </label>
+          <label>Team expenses (₹)
+            <input id="cpTeam" type="number" min="0" value="0">
+          </label>
+          <label>Internet & phone (₹)
+            <input id="cpInternet" type="number" min="0" value="0">
+          </label>
+          <label>Maintenance & cleaning (₹)
+            <input id="cpMaintenance" type="number" min="0" value="0">
+          </label>
+          <label>Other monthly expenses (₹)
+            <input id="cpOtherMonthly" type="number" min="0" value="0">
+          </label>
+          <label>Expected monthly units sold
+            <input id="cpExpectedMonthlyUnits" type="number" min="1" value="100">
+          </label>
+        </div>
+      </div>
+
+      <div class="cost-panel">
+        <h2><i class="fa-solid fa-box"></i> Per-Unit Selling Expenses</h2>
+
+        <div class="cost-grid">
+          <label>Packaging / shopping bag (₹)
+            <input id="cpPackaging" type="number" min="0" value="0">
+          </label>
+          <label>Other cost per unit (₹)
+            <input id="cpOtherUnitCost" type="number" min="0" value="0">
+          </label>
+          <label>Payment / commission fees (%)
+            <input id="cpFeePercent" type="number" min="0" max="99" value="0">
+          </label>
+          <label>Target profit margin (%)
+            <input id="cpMarginPercent" type="number" min="0" max="99" value="30">
+          </label>
+          <label>Minimum profit margin (%)
+            <input id="cpMinimumMargin" type="number" min="0" max="99" value="10">
+          </label>
+          <label>Planned discount (%)
+            <input id="cpDiscountPercent" type="number" min="0" max="99" value="10">
+          </label>
+        </div>
+
+        <label>Notes</label>
+        <textarea id="cpNotes" rows="2"
+          placeholder="Optional costing notes"></textarea>
+      </div>
+
+    </div>
+
+    <div class="cost-summary">
+      <div class="cost-panel">
+        <h2><i class="fa-solid fa-chart-pie"></i> Pricing Summary</h2>
+
+        <div class="cost-total">
+          <span>Recommended Selling Price</span>
+          <strong id="cpRecommended">₹0</strong>
+          <small>Before output GST</small>
+        </div>
+
+        <div class="cost-line">
+          <span>Landed cost</span>
+          <b id="cpLanded">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Monthly overhead</span>
+          <b id="cpOverhead">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Overhead / unit</span>
+          <b id="cpOverheadUnit">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Actual cost / unit</span>
+          <b id="cpFull">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Break-even price</span>
+          <b id="cpBreakEven">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Minimum safe price</span>
+          <b id="cpMinimum">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>List price before discount</span>
+          <b id="cpList">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Estimated profit / unit</span>
+          <b class="green" id="cpProfit">₹0</b>
+        </div>
+
+        <div class="cost-line">
+          <span>Selling price including GST</span>
+          <b id="cpWithGst">₹0</b>
+        </div>
+
+        <p id="cpMessage" class="cost-message"></p>
+
+        <button type="button" class="cost-primary"
+          id="cpSave" onclick="costSave()">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Save Calculation
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="cost-panel" style="margin-top:18px">
+    <h2><i class="fa-solid fa-clock-rotate-left"></i> Pricing History</h2>
+    <div id="costHistory" class="table-wrap"></div>
+  </div>
+
+</section>
+
 <section class="module-page active" id="dashboard">
 
 <div class="heading">
