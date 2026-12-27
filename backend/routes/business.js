@@ -1342,6 +1342,34 @@ router.get('/purchases/:id', asyncRoute(async (req, res) => {
   res.json({ item });
 }));
 
+router.put('/expenses/:id', asyncRoute(async (req, res) => {
+  const b = {};
+  ['title', 'category', 'amount', 'paymentMethod', 'notes', 'expenseDate']
+    .forEach(k => { if (req.body[k] !== undefined) b[k] = req.body[k]; });
+  const item = await Expense.findByIdAndUpdate(req.params.id, b, { new: true, runValidators: true });
+  if (!item) return res.status(404).json({ error: 'Expense not found.' });
+  res.json({ item });
+}));
+
+const Ledger = mongoose.models.BusinessLedger || mongoose.model('BusinessLedger', new mongoose.Schema({
+  date: { type: Date, default: Date.now },
+  name: { type: String, required: true },
+  category: String,
+  type: { type: String, enum: ['credit', 'debit'], required: true },
+  amount: { type: Number, required: true, min: 0.01 },
+  notes: String
+}, { timestamps: true }));
+
+router.get('/ledger', asyncRoute(async (req, res) => {
+  res.json({ items: await Ledger.find().sort({ date: -1 }).limit(2000) });
+}));
+router.post('/ledger', asyncRoute(async (req, res) => {
+  res.status(201).json({ item: await Ledger.create(req.body) });
+}));
+router.put('/ledger/:id', asyncRoute(async (req, res) => {
+  res.json({ item: await Ledger.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }) });
+}));
+
 module.exports = router;
 
 
