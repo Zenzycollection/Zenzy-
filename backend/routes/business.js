@@ -498,7 +498,8 @@ router.post('/sales', asyncRoute(async (req, res) => {
   try {
     await session.withTransaction(async () => {
       sale = await Sale.create([{
-        saleNo: makeNo('SAL'),
+                saleNo: makeNo('SAL'),
+        saleDate: b.saleDate || new Date(),
         customer: customer?._id,
         customerName: customer?.name || clean(b.customerName) || 'Walk-in Customer',
         items: rows,
