@@ -1289,6 +1289,15 @@ function ledgerForm(list,e){
       await send(e._id?'PUT':'POST','/ledger'+(e._id?'/'+e._id:''),b);
     });
 }
+function purchasePage(){
+  const rows=allPurchases.filter(x=>inDates('purchases',dateValue(x.purchaseDate)));
+  put('purchases','Purchases',dateBar('purchases')+btn('+ New Purchase',()=>billForm('purchase')),
+    rowBtns(rows,[{label:'Date',value:x=>dateValue(x.purchaseDate)},{label:'No',value:x=>x.purchaseNo},{label:'Supplier',value:x=>x.supplierName},{label:'Total',value:x=>money(x.total)},{label:'Paid',value:x=>money(x.paid)},{label:'Due',value:x=>money(x.due)}],x=>btn('Edit',()=>purchaseEdit(x))));
+}
+function purchaseEdit(x){
+  modal('Edit Purchase',inp('Date','date',dateValue(x.purchaseDate),'date')+inp('Invoice no','invoiceNo',x.invoiceNo),
+    async m=>{await send('PUT','/purchases/'+x._id,{purchaseDate:v(m,'date')||dateValue(x.purchaseDate),invoiceNo:v(m,'invoiceNo')});});
+}
 window.__zshow=show;
 function returnForm(kind){
   const sale=kind==='sale',src=sale?allSales:allPurchases;
