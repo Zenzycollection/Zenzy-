@@ -1631,6 +1631,7 @@ const btn=(t,fn)=>{window.__zf=window.__zf||[];window.__zf.push(fn);return '<but
 function put(id,title,addHtml,tbl){
   const el=$(id);
   el.innerHTML='<div class="zbar"><h1 style="margin:0;font-size:20px;flex:1">'+title+'</h1>'+addHtml+'</div><div class="panel"><div class="table-wrap">'+tbl+'</div></div>';
+    if(window.zzCharts)zzCharts(id,el);
 }
 const rowBtns=(items,cols,actions)=>{
   const t=makeTable(items,cols);if(!actions)return t;
