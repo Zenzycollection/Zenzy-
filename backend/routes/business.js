@@ -544,7 +544,8 @@ router.post('/sales', asyncRoute(async (req, res) => {
           amount: paid,
           method: clean(b.paymentMethod) || 'cash',
           reference: sale[0].saleNo,
-          description: 'Customer sale payment'
+                    description: 'Customer sale payment',
+          date: b.saleDate || new Date()
         }], { session });
       }
     });
