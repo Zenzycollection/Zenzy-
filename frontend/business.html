@@ -1004,24 +1004,12 @@ function drawChart(sales,purchases){
   if(chart)chart.destroy();
 
   chart=new Chart($('salesChart'),{
-    type:'bar',
+        type:'line',
     data:{
       labels,
       datasets:[
-        {
-          label:'Purchases',
-          data:purchaseValues,
-          backgroundColor:'#f9dfc3',
-          borderRadius:4,
-          barPercentage:.75
-        },
-        {
-          label:'Sales',
-          data:saleValues,
-          backgroundColor:'#f29b38',
-          borderRadius:4,
-          barPercentage:.75
-        }
+        {label:'Purchases',data:purchaseValues,borderColor:'#159b89',backgroundColor:'#159b8922',fill:true,borderWidth:3,cubicInterpolationMode:'monotone',pointRadius:3},
+        {label:'Sales',data:saleValues,borderColor:'#f29b38',backgroundColor:'#f29b3822',fill:true,borderWidth:3,cubicInterpolationMode:'monotone',pointRadius:3}
       ]
     },
     options:{
