@@ -1975,10 +1975,13 @@ async function costSave(){
       body:JSON.stringify(costRead())
     });
 
-    const data = await r.json();
+    const data = await r.json().catch(()=>({}));
 
-    if(!r.ok)
-      throw Error(data.error||'Unable to save calculation.');
+if(!r.ok){
+  throw Error(
+    data.error || 'Save failed (HTTP '+r.status+').'
+  );
+}
 
     $('cpMessage').textContent =
       'Calculation saved successfully.';
