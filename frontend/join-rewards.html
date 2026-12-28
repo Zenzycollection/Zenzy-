@@ -163,41 +163,20 @@ form.addEventListener('submit',async e=>{
   const data=await response.json();
   if(!response.ok)throw Error(data.error||'Something went wrong.');
 
-  const c=data.customer;
+  if(!data.cardUrl){
+ throw Error('Rewards card link was not generated.');
+}
 
-  document.getElementById('heading').textContent=
-   c.stamps===6?'Your ₹100 Reward is Ready!':
-   data.existing?'Welcome Back, '+c.name+'!':
-   'Welcome to ZENZY, '+c.name+'!';
+document.getElementById('resultText').textContent =
+ data.message;
 
-  document.getElementById('intro').textContent=data.message;
+document.getElementById('welcome').textContent =
+ data.existing
+ ? 'Welcome Back to ZENZY!'
+ : 'Welcome to ZENZY!';
 
-  document.getElementById('welcome').textContent=
-   data.existing?'Good to see you again!':'Your rewards journey starts now!';
-
-  document.getElementById('resultText').textContent=
-   data.existing
-   ? 'Your existing rewards have been found.'
-   : 'Your new Digital Rewards Card has been created.';
-
-  document.getElementById('stamps').innerHTML=
-   [1,2,3,4,5,6].map(n=>
-    `<div class="stamp ${n<=c.stamps?'done':''}">${
-     n<=c.stamps?'✓':n
-    }</div>`
-   ).join('');
-
-  document.getElementById('progress').textContent=
-   c.stamps+' / 6 stamps completed · '+
-   c.remaining+' more purchase(s) to reward';
-
-  document.getElementById('rewardText').textContent=
-   c.rewardReady
-   ? 'Congratulations! Your ₹100 discount is unlocked. Ask the store team to redeem it.'
-   : 'Complete '+c.remaining+' more purchases to unlock your ₹100 discount.';
-
-  form.style.display='none';
-  document.getElementById('result').style.display='block';
+window.location.href = data.cardUrl;
+return;
 
  }catch(err){
   error.textContent=err.message;
