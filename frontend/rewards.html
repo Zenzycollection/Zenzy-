@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17151d">
+<title>ZENZY Rewards</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f6f3f8;color:#211d29;
+ font-family:Inter,Arial,sans-serif;
+ min-height:100vh;padding:22px 15px;
+}
+.wrap{max-width:470px;margin:auto}
+.card{
+ background:#fff;border:1px solid #eee8f1;
+ border-radius:25px;padding:27px 21px;
+ box-shadow:0 15px 45px #34234c12;
+}
+.brand{text-align:center;margin-bottom:25px}
+.brand h1{
+ font-family:Georgia,serif;font-size:35px;
+ letter-spacing:5px;margin:0;color:#7651a8
+}
+.brand p{font-size:10px;letter-spacing:4px;color:#89818e}
+.tag{
+ display:inline-block;background:#f1eafa;color:#7651a8;
+ border-radius:30px;padding:8px 13px;
+ font-size:10px;font-weight:800;letter-spacing:1px
+}
+h2{font-size:24px;margin:15px 0 5px}
+.muted{color:#827b88;font-size:13px;line-height:1.6}
+.stamps{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:18px;margin:30px 8px
+}
+.stamp{
+ aspect-ratio:1;border:2px solid #e9e3ed;
+ border-radius:50%;display:grid;place-items:center;
+ color:#a39aa9;font-size:22px;font-weight:700;
+ background:#fcfbfd
+}
+.stamp.done{
+ background:#7651a8;color:white;
+ border-color:#7651a8;
+ box-shadow:0 5px 15px #7651a833
+}
+.stamp.reward{
+ border-style:dashed;color:#7651a8;
+ font-size:24px
+}
+.progress{
+ height:9px;background:#eee9f1;
+ border-radius:20px;overflow:hidden
+}
+.bar{
+ height:100%;width:0;background:#7651a8;
+ border-radius:20px;transition:.4s
+}
+.reward{
+ background:#f6f0fc;border-radius:18px;
+ padding:20px;text-align:center;margin-top:24px
+}
+.reward strong{font-size:30px;color:#7651a8}
+.reward h3{margin:8px 0}
+button{
+ width:100%;border:0;border-radius:12px;
+ background:#7651a8;color:white;padding:15px;
+ font-weight:700;margin-top:18px;font-size:14px
+}
+.footer{text-align:center;font-size:11px;color:#999;margin:20px}
+#error{color:#b33;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="card">
+  <div class="brand">
+   <h1>ZENZY</h1>
+   <p>COLLECTION</p>
+  </div>
+
+  <span class="tag">CUSTOMER REWARDS</span>
+  <h2 id="welcome">Your Rewards Card</h2>
+  <p class="muted">Every completed purchase earns one stamp.</p>
+
+  <div class="stamps" id="stamps"></div>
+
+  <p class="muted" id="progressText">Loading rewards...</p>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <div class="reward">
+   <div style="font-size:30px">🎁</div>
+   <strong>₹100</strong>
+   <h3>Shopping Discount</h3>
+   <p class="muted" id="rewardText">
+    Complete 6 purchases to unlock your reward.
+   </p>
+  </div>
+
+  <button id="share" type="button">SHARE MY REWARDS CARD</button>
+  <p id="error"></p>
+ </div>
+ <div class="footer">
+  ZENZY COLLECTION · Shop More. Earn More.
+ </div>
+</div>
+
+<script>
+const token = location.pathname.split('/').filter(Boolean).pop();
+const esc = s => String(s || '').replace(/[&<>"']/g,
+ c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadCard(){
+ try{
+  const r=await fetch('/api/loyalty/card/'+encodeURIComponent(token));
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error||'Card not found');
+
+  document.getElementById('welcome').textContent='Hello, '+d.name;
+  document.getElementById('stamps').innerHTML=
+   [1,2,3,4,5,6].map(n=>
+    `<div class="stamp ${n<=d.stamps?'done':''}">${
+     n<=d.stamps?'✓':n
+    }</div>`
+   ).join('');
+
+  document.getElementById('progressText').textContent=
+   d.stamps+' of 6 stamps completed';
+
+  document.getElementById('bar').style.width=
+   (d.stamps/6*100)+'%';
+
+  document.getElementById('rewardText').textContent=
+   d.rewardReady
+    ? 'Congratulations! Your ₹100 discount is unlocked. Show this card at the store.'
+    : 'Complete '+(6-d.stamps)+' more purchase(s) to unlock your ₹100 discount.';
+
+  document.getElementById('share').onclick=async()=>{
+   const url=location.href;
+   if(navigator.share){
+    await navigator.share({
+     title:'ZENZY Rewards',
+     text:'Check my ZENZY COLLECTION rewards card.',
+     url
+    });
+   }else if(navigator.clipboard){
+    await navigator.clipboard.writeText(url);
+    alert('Rewards card link copied!');
+   }
+  };
+ }catch(e){
+  document.getElementById('error').textContent=e.message;
+ }
+}
+loadCard();
+</script>
+</body>
+</html>
