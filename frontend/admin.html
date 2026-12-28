@@ -244,7 +244,193 @@ document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{const box=$
 
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('#articlesTab').classList.toggle('hidden',b.dataset.tab!=='articles');$('#bookingsTab').classList.toggle('hidden',b.dataset.tab!=='bookings');$('#subscribersTab').classList.toggle('hidden',b.dataset.tab!=='subscribers');$('#overviewTab').classList.toggle('hidden',b.dataset.tab!=='overview');if(b.dataset.tab==='subscribers')loadSubscribers();if(b.dataset.tab==='overview')loadOverview();showExtra(b.dataset.tab)});
-function resetForm(){ $('#articleForm').reset();$('#articleContent').innerHTML='';$('#articleForm [name=id]').value='';$('#articleForm [name=author]').value='Zenzy Editorial';$('#editorTitle').textContent='Create a story';fillRelated([]); }
+
+async function loadLoyalty(){
+ const list=$('#loyList');
+ if(!list)return;
+
+ list.textContent='Loading customers...';
+
+ try{
+  const q=$('#loySearch').value.trim();
+  const r=await fetch('/api/loyalty/admin/customers?q='+encodeURIComponent(q),{
+   headers:auth()
+  });
+
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+
+  const items=d.items||[];
+
+  $('#loyTotal').textContent=items.length;
+  $('#loyReady').textContent=items.filter(x=>x.stamps===6).length;
+  $('#loyRedeemed').textContent=
+   items.reduce((n,x)=>n+(x.totalRewards||0),0);
+
+  list.innerHTML=items.length?items.map(c=>`
+   <div class="loy-card">
+    <strong>${esc(c.name)}</strong>
+    <div class="muted">${esc(c.phone)}</div>
+
+    <div class="loy-dots">
+     ${[1,2,3,4,5,6].map(n=>`
+      <div class="loy-dot ${n<=c.stamps?'done':''}">
+       ${n<=c.stamps?'✓':n}
+      </div>
+     `).join('')}
+    </div>
+
+    <div class="muted">
+     ${c.totalPurchases||0} Purchases ·
+     ${c.totalRewards||0} Rewards Redeemed
+    </div>
+
+    <p>
+     ${c.stamps===6
+      ? '<span class="status">₹100 REWARD READY</span>'
+      : '<span class="status">'+c.stamps+'/6 STAMPS</span>'}
+    </p>
+
+    <div class="loy-actions">
+     <button data-loy-stamp="${c._id}"
+      ${c.stamps===6?'disabled':''}>
+      + ADD STAMP
+     </button>
+
+     <button class="btn-light"
+      data-loy-redeem="${c._id}"
+      ${c.stamps!==6?'disabled':''}>
+      REDEEM ₹100
+     </button>
+
+     <button class="btn-light"
+      data-loy-card="${esc(c.cardToken)}">
+      CUSTOMER CARD
+     </button>
+
+     <button class="btn-light"
+      data-loy-history="${c._id}">
+      HISTORY
+     </button>
+    </div>
+   </div>
+  `).join(''):'<p class="muted">No customers found.</p>';
+
+ }catch(e){
+  list.textContent=e.message;
+ }
+}
+
+$('#loyForm').onsubmit=async e=>{
+ e.preventDefault();
+
+ const f=new FormData(e.target);
+ const body=Object.fromEntries(f);
+
+ $('#loyMsg').textContent='Registering customer...';
+
+ try{
+  const r=await fetch('/api/loyalty/admin/customers',{
+   method:'POST',
+   headers:{...auth(),'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  });
+
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+
+  $('#loyMsg').textContent=d.message;
+  e.target.reset();
+  loadLoyalty();
+
+ }catch(x){
+  $('#loyMsg').textContent=x.message;
+ }
+};
+
+$('#loyList').onclick=async e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+
+ const stamp=b.dataset.loyStamp;
+ const redeem=b.dataset.loyRedeem;
+ const card=b.dataset.loyCard;
+ const history=b.dataset.loyHistory;
+
+ if(card){
+  const url=location.origin+'/rewards/'+encodeURIComponent(card);
+  window.open(url,'_blank','noopener');
+  return;
+ }
+
+ if(stamp){
+  const value=prompt('Enter completed purchase amount (₹):');
+  if(value===null)return;
+
+  const amount=Number(value);
+  if(!Number.isFinite(amount)||amount<=0){
+   alert('Enter a valid purchase amount.');
+   return;
+  }
+
+  if(!confirm('Confirm one stamp for this completed purchase?'))return;
+
+  try{
+   const r=await fetch('/api/loyalty/admin/'+stamp+'/stamp',{
+    method:'POST',
+    headers:{...auth(),'Content-Type':'application/json'},
+    body:JSON.stringify({amount})
+   });
+
+   const d=await r.json();
+   if(!r.ok)throw Error(d.error);
+
+   alert(d.message);
+   loadLoyalty();
+  }catch(x){alert(x.message)}
+  return;
+ }
+
+ if(redeem){
+  if(!confirm('Confirm ₹100 discount redemption? This starts a new stamp cycle.'))return;
+
+  try{
+   const r=await fetch('/api/loyalty/admin/'+redeem+'/redeem',{
+    method:'POST',
+    headers:auth()
+   });
+
+   const d=await r.json();
+   if(!r.ok)throw Error(d.error);
+
+   alert(d.message);
+   loadLoyalty();
+  }catch(x){alert(x.message)}
+  return;
+ }
+
+ if(history){
+  try{
+   const r=await fetch('/api/loyalty/admin/'+history+'/history',{
+    headers:auth()
+   });
+
+   const d=await r.json();
+   if(!r.ok)throw Error(d.error);
+
+   const lines=(d.history||[]).map(h=>
+    `${new Date(h.createdAt).toLocaleString()} | ${h.type} | ₹${h.amount} | ${h.description}`
+   );
+
+   alert(d.name+'\\n'+lines.join('\\n'));
+  }catch(x){alert(x.message)}
+ }
+};
+
+$('#loyRefresh').onclick=loadLoyalty;
+$('#loySearch').oninput=loadLoyalty;
+
+   function resetForm(){ $('#articleForm').reset();$('#articleContent').innerHTML='';$('#articleForm [name=id]').value='';$('#articleForm [name=author]').value='Zenzy Editorial';$('#editorTitle').textContent='Create a story';fillRelated([]); }
        function parseFaqs(t){const out=[];let cur=null,mode='';String(t||'').replace(/\r/g,'').split('\n').forEach(line=>{let m;if(m=line.match(/^\s*(?:Q|Question|प्रश्न)\s*\d*\s*[:：]\s*(.*)$/i)){cur={q:m[1].trim(),a:''};out.push(cur);mode='q'}else if(cur&&(m=line.match(/^\s*(?:A|Ans|Answer|उत्तर)\s*[:：]\s*(.*)$/i))){cur.a=m[1].trim();mode='a'}else if(cur){const s=line.trim();if(s){if(mode==='a')cur.a+=(cur.a?'\n':'')+s;else cur.q+=' '+s}}});return out.filter(f=>f.q&&f.a)}
 function faqsToText(l){return (l||[]).map(f=>'Q: '+f.q+'\nA: '+f.a).join('\n\n')}     
 $('#resetArticle').onclick=resetForm;
