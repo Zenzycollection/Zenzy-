@@ -17,13 +17,17 @@ router.get('/card/:token', async (req, res) => {
       error: 'Loyalty card not found.'
     });
 
-    res.json({
-      name: c.name,
-      stamps: c.stamps,
-      totalPurchases: c.totalPurchases,
-      rewardReady: c.stamps === 6,
-      rewardAmount: c.stamps === 6 ? 100 : 0
-    });
+    res.set('Cache-Control', 'no-store');
+
+res.json({
+  success: true,
+  name: c.name,
+  stamps: c.stamps,
+  totalPurchases: c.totalPurchases,
+  totalRewards: c.totalRewards,
+  rewardReady: c.stamps === 6,
+  rewardAmount: c.stamps === 6 ? 100 : 0
+});
   } catch (e) {
     res.status(500).json({ error: 'Unable to load card.' });
   }
