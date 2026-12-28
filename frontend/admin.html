@@ -1454,7 +1454,7 @@ loadLoyalty = async function(){
     <td>${c.totalPurchases||0}</td><td>${c.totalRewards||0}</td></tr>
     <tr class="act"><td colspan="4"><div class="btns">
      <button type="button" data-loy-stamp="${c._id}" ${c.stamps===6?'disabled':''}>+ STAMP</button>
-     <button type="button" class="btn-light" data-loy-redeem="${c._id}" ${c.stamps!==6?'disabled':''}>REDEEM</button>
+     <button type="button" class="btn-light" data-loy-redeem="${c._id}" ${c.stamps!==6?'disabled':''}>REDEEM ₹${c.rewardAmount}</button>
      <button type="button" class="btn-light" data-loy-card="${esc(c.cardToken)}">CARD</button>
      <button type="button" class="btn-light" data-loy-history="${c._id}">HISTORY</button>
     </div></td></tr></tbody>`).join('')+'</table>';
