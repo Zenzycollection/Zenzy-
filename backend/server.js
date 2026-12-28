@@ -68,6 +68,8 @@ app.use('/api/business', needDb, require('./routes/business'));
 app.use('/api/articles', needDb, require('./routes/articles'));
 app.use('/api/newsletter', needDb, require('./routes/newsletter'));
 app.use('/api/bookings', needDb, require('./routes/bookings'));
+// Customer Loyalty & Rewards System
+app.use('/api/loyalty', needDb, require('./routes/loyalty'));
 app.use('/api/media', needDb, require('./routes/media'));
 app.use('/api/taxonomy', needDb, require('./routes/taxonomy'));
 app.use('/api/settings', needDb, require('./routes/settings'));
