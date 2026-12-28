@@ -1,0 +1,195 @@
+
+const express = require('express');
+const crypto = require('crypto');
+const protect = require('../middleware/adminAuth');
+const Customer = require('../models/LoyaltyCustomer');
+
+const router = express.Router();
+
+// Customer's card is public, but token is private and unguessable.
+router.get('/card/:token', async (req, res) => {
+  try {
+    const c = await Customer.findOne({
+      cardToken: req.params.token
+    }).lean();
+
+    if (!c) return res.status(404).json({
+      error: 'Loyalty card not found.'
+    });
+
+    res.json({
+      name: c.name,
+      stamps: c.stamps,
+      totalPurchases: c.totalPurchases,
+      rewardReady: c.stamps === 6,
+      rewardAmount: c.stamps === 6 ? 100 : 0
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to load card.' });
+  }
+});
+
+// All remaining endpoints require admin login.
+router.use(protect);
+
+// Admin: list customers
+router.get('/admin/customers', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    const filter = q ? {
+      $or: [
+        { name: { $regex: q, $options: 'i' } },
+        { phone: { $regex: q } }
+      ]
+    } : {};
+
+    const items = await Customer.find(filter)
+      .sort({ updatedAt: -1 })
+      .limit(100)
+      .lean();
+
+    res.json({ items });
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to load customers.' });
+  }
+});
+
+// Admin: register customer
+router.post('/admin/customers', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').replace(/\D/g, '');
+
+    if (name.length < 2 || name.length > 100)
+      return res.status(400).json({ error: 'Enter a valid name.' });
+
+    if (!/^[6-9]\d{9}$/.test(phone))
+      return res.status(400).json({ error: 'Enter a valid 10-digit Indian mobile number.' });
+
+    let customer = await Customer.findOne({ phone });
+
+    if (customer) {
+      return res.json({
+        message: 'Customer already registered.',
+        item: customer
+      });
+    }
+
+    customer = await Customer.create({ name, phone });
+
+    res.status(201).json({
+      message: 'Customer registered successfully.',
+      item: customer
+    });
+  } catch (e) {
+    if (e.code === 11000)
+      return res.status(409).json({ error: 'Customer already exists.' });
+
+    res.status(500).json({ error: 'Unable to register customer.' });
+  }
+});
+
+// Admin: add one stamp for one completed purchase
+router.post('/admin/:id/stamp', async (req, res) => {
+  try {
+    const amount = Number(req.body.amount);
+
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000)
+      return res.status(400).json({ error: 'Enter a valid purchase amount.' });
+
+    const item = await Customer.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        stamps: { $lt: 6 }
+      },
+      {
+        $inc: { stamps: 1, totalPurchases: 1 },
+        $push: {
+          history: {
+            type: 'STAMP',
+            amount,
+            description: 'Purchase completed',
+            createdBy: String(req.admin?.email || 'admin')
+          }
+        }
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!item) {
+      const exists = await Customer.exists({ _id: req.params.id });
+
+      return res.status(exists ? 409 : 404).json({
+        error: exists
+          ? 'Six stamps already completed. Redeem the reward first.'
+          : 'Customer not found.'
+      });
+    }
+
+    res.json({
+      message: item.stamps === 6
+        ? 'Congratulations! ₹100 reward unlocked.'
+        : 'Stamp added successfully.',
+      item
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to add stamp.' });
+  }
+});
+
+// Admin: redeem ₹100 reward
+router.post('/admin/:id/redeem', async (req, res) => {
+  try {
+    const item = await Customer.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        stamps: 6
+      },
+      {
+        $set: { stamps: 0 },
+        $inc: { totalRewards: 1 },
+        $push: {
+          history: {
+            type: 'REDEEM',
+            amount: 100,
+            description: '₹100 discount redeemed',
+            createdBy: String(req.admin?.email || 'admin')
+          }
+        }
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!item) {
+      return res.status(409).json({
+        error: 'Reward is not available or has already been redeemed.'
+      });
+    }
+
+    res.json({
+      message: '₹100 discount redeemed. New stamp cycle started.',
+      item
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to redeem reward.' });
+  }
+});
+
+// Admin: customer purchase history
+router.get('/admin/:id/history', async (req, res) => {
+  try {
+    const item = await Customer.findById(req.params.id)
+      .select('name phone stamps totalPurchases totalRewards history')
+      .lean();
+
+    if (!item) return res.status(404).json({
+      error: 'Customer not found.'
+    });
+
+    res.json(item);
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to load history.' });
+  }
+});
+
+module.exports = router;
