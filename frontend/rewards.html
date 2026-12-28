@@ -250,10 +250,11 @@ async function loadCard(){
 
   bar.style.width = (count / 6 * 100) + '%';
 
+    const amt = '₹' + (data.rewardAmount || 0);
+  document.getElementById('amount').textContent = count === 6 ? amt : '10%';
   reward.textContent = count === 6
-   ? 'Congratulations! Your ₹100 discount is unlocked. Show this card at the store.'
-   : 'Complete ' + (6-count) +
-     ' more purchase(s) to unlock your ₹100 discount.';
+   ? 'Congratulations! Your ' + amt + ' discount is unlocked. Show this card at the store.'
+   : 'Complete ' + (6-count) + ' more purchase(s) to unlock. Earned so far: ' + amt;
 
   share.disabled = false;
 
