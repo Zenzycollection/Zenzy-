@@ -180,7 +180,28 @@ form button,.btn{padding:11px 16px;font-size:13px}
 }
 #loyaltyTab .loy-dot.done{background:#7651a8;color:white}
 #loyaltyTab .loy-actions{display:flex;flex-wrap:wrap;gap:6px}
-#loyaltyTab .loy-actions button{font-size:11px;padding:10px}
+#loyaltyTab .loy-card{
+  box-shadow:0 5px 20px rgba(40,25,55,.05);
+  transition:transform .2s,box-shadow .2s;
+}
+
+#loyaltyTab .loy-card:active{
+  transform:scale(.99);
+}
+
+#loyaltyTab .loy-actions button{
+  min-height:42px;
+  border-radius:9px;
+}
+
+#loyaltyTab .loy-dot{
+  flex:0 0 28px;
+}
+
+#loyaltyTab #loySearch{
+  margin-top:12px;
+}
+   #loyaltyTab .loy-actions button{font-size:11px;padding:10px}
 @media(max-width:500px){
  #loyaltyTab .loy-stats{grid-template-columns:1fr 1fr}
 }
