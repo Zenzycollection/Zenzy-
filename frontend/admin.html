@@ -496,13 +496,10 @@ function showExtra(t){
  if(ex)loadTax(t);
  if(t==='media')loadMedia(1);
  if(t==='analytics')loadAnalytics();
- if(t==='settings')loadSettings();
- if(t==='loyalty' && roleOf()==='admin')loadLoyalty();
-}
-const ex=['categories','tags','authors','seo'].includes(t);$('#taxTab').classList.toggle('hidden',!ex);$('#mediaTab').classList.toggle('hidden',t!=='media');$('#analyticsTab').classList.toggle('hidden',t!=='analytics');$('#settingsTab').classList.toggle('hidden',t!=='settings');if(ex)loadTax(t);if(t==='media')loadMedia(1);if(t==='analytics')loadAnalytics();if(t==='settings')loadSettings()}
+ if(t==='settings')loadSettin
 async function loadTax(t){
  const body=$('#taxBody');$('#taxTitle').textContent={categories:'Categories',tags:'Tags',authors:'Authors',seo:'SEO manager'}[t];body.textContent='Loading...';
- try{
+
   if(t==='categories'){const d=await tax('/categories');body.innerHTML='<p class="muted">Categories are fixed so the public menu and URLs stay stable. Choose one when writing an article.</p>'+d.map(c=>`<div class="item"><div><strong>${esc(c.name)}</strong><div class="muted">/blog/${esc(c.slug)}</div></div><div>${c.published} published · ${c.total} total</div></div>`).join('')}
   else if(t==='tags'){const d=await tax('/tags');body.innerHTML=d.length?d.map(x=>`<div class="item"><div><strong>${esc(x.tag)}</strong> <span class="muted">${x.count} articles</span></div><div><button data-rename-tag="${esc(x.tag)}">RENAME</button><button class="btn-light" data-del-tag="${esc(x.tag)}">DELETE</button></div></div>`).join(''):'<p class="muted">No tags yet. Add tags when you write an article.</p>'}
   else if(t==='authors'){const d=await tax('/authors');body.innerHTML=d.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong> <span class="muted">${x.total} articles · ${x.views} views</span></div><div><button data-rename-author="${esc(x.name)}">RENAME</button></div></div>`).join('')||'<p class="muted">No authors yet.</p>'}
