@@ -99,6 +99,83 @@ router.post('/join', async (req, res) => {
 });
 
 // All remaining endpoints require admin login.
+
+
+// Public customer registration and existing customer recognition
+router.post('/join', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').replace(/\D/g, '');
+
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return res.status(400).json({
+        error: 'Enter a valid 10-digit mobile number.'
+      });
+    }
+
+    let customer = await Customer.findOne({ phone });
+
+    if (customer) {
+      return res.json({
+        success: true,
+        existing: true,
+        message: 'Welcome back to ZENZY COLLECTION!',
+        cardUrl: '/rewards/' + customer.cardToken,
+        customer: {
+          name: customer.name,
+          stamps: customer.stamps,
+          totalPurchases: customer.totalPurchases,
+          totalRewards: customer.totalRewards,
+          rewardReady: customer.stamps === 6,
+          remaining: Math.max(0, 6 - customer.stamps)
+        }
+      });
+    }
+
+    if (name.length < 2 || name.length > 100) {
+      return res.status(400).json({
+        error: 'Please enter a valid name.'
+      });
+    }
+
+    customer = await Customer.create({
+      name,
+      phone,
+      stamps: 0,
+      totalPurchases: 0,
+      totalRewards: 0
+    });
+
+    return res.status(201).json({
+      success: true,
+      existing: false,
+      message: 'Your ZENZY Rewards Card has been created!',
+      cardUrl: '/rewards/' + customer.cardToken,
+      customer: {
+        name: customer.name,
+        stamps: 0,
+        totalPurchases: 0,
+        totalRewards: 0,
+        rewardReady: false,
+        remaining: 6
+      }
+    });
+
+  } catch (e) {
+    console.error('Customer loyalty registration:', e);
+
+    if (e.code === 11000) {
+      return res.status(409).json({
+        error: 'Customer already exists. Please try again.'
+      });
+    }
+
+    return res.status(500).json({
+      error: 'Database saving failed. Please try again.'
+    });
+  }
+});
+
 router.use(protect);
 
 // Admin: list customers
