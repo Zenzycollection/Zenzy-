@@ -44,14 +44,26 @@ body{
 h2{font-size:24px;margin:15px 0 5px}
 .muted{color:#827b88;font-size:13px;line-height:1.6}
 .stamps{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:18px;margin:30px 8px
+ display:grid;
+ grid-template-columns:repeat(3,76px);
+ justify-content:space-around;
+ gap:13px 8px;
+ margin:22px auto;
+ max-width:280px;
 }
+
 .stamp{
- aspect-ratio:1;border:2px solid #e9e3ed;
- border-radius:50%;display:grid;place-items:center;
- color:#a39aa9;font-size:22px;font-weight:700;
- background:#fcfbfd
+ width:76px;
+ height:76px;
+ aspect-ratio:1;
+ border:2px solid #e9e3ed;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ color:#a39aa9;
+ font-size:19px;
+ font-weight:700;
+ background:#fcfbfd;
 }
 .stamp.done{
  background:#7651a8;color:white;
