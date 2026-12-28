@@ -34,7 +34,8 @@ res.json({
 });
 
 // Public QR registration / existing customer recognition
-router.post('/join', async (req, res) => {
+router.post('/join', async (req, res, next) => {
+  return next();
   try {
     const name = String(req.body.name || '').trim();
     const phone = String(req.body.phone || '').replace(/\D/g, '');
