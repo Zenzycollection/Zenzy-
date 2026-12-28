@@ -294,6 +294,79 @@ document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{const box=$
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('#articlesTab').classList.toggle('hidden',b.dataset.tab!=='articles');$('#bookingsTab').classList.toggle('hidden',b.dataset.tab!=='bookings');$('#subscribersTab').classList.toggle('hidden',b.dataset.tab!=='subscribers');$('#overviewTab').classList.toggle('hidden',b.dataset.tab!=='overview');if(b.dataset.tab==='subscribers')loadSubscribers();if(b.dataset.tab==='overview')loadOverview();showExtra(b.dataset.tab)});
 
+function generateLoyaltyQR(){
+ const box=document.getElementById('loyaltyQr');
+ const urlBox=document.getElementById('loyaltyQrUrl');
+
+ if(!box || !urlBox)return;
+
+ const joinUrl=location.origin+'/join-rewards';
+ urlBox.value=joinUrl;
+
+ box.innerHTML='';
+
+ if(typeof QRCode==='undefined'){
+  box.textContent='QR library unavailable. Reload the page.';
+  return;
+ }
+
+ new QRCode(box,{
+  text:joinUrl,
+  width:200,
+  height:200,
+  colorDark:'#21182e',
+  colorLight:'#ffffff',
+  correctLevel:QRCode.CorrectLevel.H
+ });
+}
+
+document.getElementById('loyaltyQrCopy').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(
+   document.getElementById('loyaltyQrUrl').value
+  );
+  document.getElementById('loyaltyQrMsg').textContent='Link copied!';
+ }catch(e){
+  document.getElementById('loyaltyQrMsg').textContent='Please copy the link manually.';
+ }
+};
+
+document.getElementById('loyaltyQrPrint').onclick=()=>{
+ const qr=document.querySelector('#loyaltyQr canvas');
+ const img=document.querySelector('#loyaltyQr img');
+
+ const src=img?.src || qr?.toDataURL();
+
+ if(!src){
+  alert('QR code is not ready.');
+  return;
+ }
+
+ const w=window.open('','_blank');
+ if(!w){
+  alert('Allow pop-ups to print the QR code.');
+  return;
+ }
+
+ w.document.write(`
+  <!DOCTYPE html>
+  <html>
+  <head>
+   <title>ZENZY COLLECTION Rewards QR</title>
+  </head>
+  <body style="font-family:Arial;text-align:center;padding:35px">
+   <h1 style="letter-spacing:5px">ZENZY COLLECTION</h1>
+   <h2>SCAN & JOIN OUR REWARDS CLUB</h2>
+   <img src="${src}" style="width:260px;height:260px">
+   <h3>6 Purchases = ₹100 Discount</h3>
+   <p>Scan this QR code to register or check your rewards.</p>
+   <script>window.onload=()=>window.print();<\/script>
+  </body>
+  </html>
+ `);
+ w.document.close();
+};
+
 async function loadLoyalty(){
  const list=$('#loyList');
  if(!list)return;
