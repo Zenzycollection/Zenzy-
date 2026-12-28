@@ -1437,6 +1437,7 @@ bindCount('ogDescription', 'ogDescCount', 200);
 <dialog id="histDlg"><header><strong id="histName"></strong><button type="button" onclick="this.closest('dialog').close()">✕</button></header><div class="box" id="histBody"></div></dialog>
 <script>
 loadLoyalty = async function(){
+ generateLoyaltyQR();
  const list=$('#loyList');
  try{
   const r=await fetch('/api/loyalty/admin/customers?q='+encodeURIComponent($('#loySearch').value.trim()),{headers:auth()});
