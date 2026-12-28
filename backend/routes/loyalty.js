@@ -297,6 +297,7 @@ router.post('/admin/:id/stamp', async (req, res) => {
 // Admin: redeem ₹100 reward
 router.post('/admin/:id/redeem', async (req, res) => {
   try {
+    const amount = rewardOf(await Customer.findById(req.params.id).lean());
     const item = await Customer.findOneAndUpdate(
       {
         _id: req.params.id,
