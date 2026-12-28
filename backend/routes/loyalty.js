@@ -310,7 +310,7 @@ router.post('/admin/:id/redeem', async (req, res) => {
           history: {
             type: 'REDEEM',
             amount,
-            description: '₹100 discount redeemed',
+            description: '10% discount redeemed',
             createdBy: String(req.admin?.email || 'admin')
           }
         }
