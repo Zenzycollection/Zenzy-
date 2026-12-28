@@ -152,7 +152,85 @@ form button,.btn{padding:11px 16px;font-size:13px}
 <div id="mediaTab" class="panel hidden"><h2>Media library</h2><p class="muted">Upload JPG, PNG or WEBP (max 5 MB each). Always add alt text: it helps SEO and accessibility.</p><div class="row"><input id="mediaAlt" placeholder="Alt text for the next upload"><input type="file" id="mediaFile" accept="image/jpeg,image/png,image/webp" multiple></div><input id="mediaSearch" placeholder="Search by alt text or file name..." style="margin-top:10px"><div id="mediaMsg" class="msg"></div><div id="mediaGrid" class="mgrid"></div><div id="mediaPager" style="margin-top:12px"></div></div>
 <div id="taxTab" class="panel hidden"><h2 id="taxTitle"></h2><div id="taxBody">Loading...</div></div>
 <div id="subscribersTab" class="panel hidden"><h2>Newsletter subscribers</h2><p class="muted" id="subCount">Loading...</p><div class="row"><input id="subSearch" placeholder="Search email..."><button id="exportSubs">DOWNLOAD CSV</button></div><div id="subList">Loading...</div></div>
-<div id="bookingsTab" class="panel hidden"><h2>Customer bookings</h2><div class="row"><select id="bookingFilter"><option value="">All requests</option><option>NEW</option><option>CONTACTED</option><option>CONFIRMED</option><option>COMPLETED</option><option>CANCELLED</option></select><button id="refreshBookings">REFRESH BOOKINGS</button></div><div id="bookingList">Loading...</div></div></section></main>
+
+<div id="loyaltyTab" class="panel hidden">
+<style>
+#loyaltyTab .loy-hero{
+ background:linear-gradient(125deg,#21182e,#7651a8);
+ color:white;border-radius:18px;padding:25px;margin-bottom:22px
+}
+#loyaltyTab .loy-hero h2{margin:0 0 8px;color:white}
+#loyaltyTab .loy-stats{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+ margin:18px 0
+}
+#loyaltyTab .loy-stat{
+ padding:16px;background:#f7f3fa;border-radius:13px
+}
+#loyaltyTab .loy-stat strong{font-size:25px;color:#7651a8}
+#loyaltyTab .loy-card{
+ border:1px solid #eee6f1;border-radius:15px;
+ padding:16px;margin:12px 0;background:white
+}
+#loyaltyTab .loy-dots{display:flex;gap:7px;margin:13px 0}
+#loyaltyTab .loy-dot{
+ width:28px;height:28px;border-radius:50%;
+ border:1px solid #ddd;display:grid;place-items:center;
+ font-size:11px
+}
+#loyaltyTab .loy-dot.done{background:#7651a8;color:white}
+#loyaltyTab .loy-actions{display:flex;flex-wrap:wrap;gap:6px}
+#loyaltyTab .loy-actions button{font-size:11px;padding:10px}
+@media(max-width:500px){
+ #loyaltyTab .loy-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+
+<div class="loy-hero">
+ <div style="font-size:11px;letter-spacing:3px;opacity:.8">
+ ZENZY COLLECTION
+ </div>
+ <h2>Customer Loyalty Program</h2>
+ <p>Reward your regular customers. Build lasting relationships.</p>
+ <strong>6 Purchases = ₹100 Discount</strong>
+</div>
+
+<div class="loy-stats">
+ <div class="loy-stat">
+  <strong id="loyTotal">0</strong>
+  <div class="muted">Customers</div>
+ </div>
+ <div class="loy-stat">
+  <strong id="loyReady">0</strong>
+  <div class="muted">Rewards Ready</div>
+ </div>
+ <div class="loy-stat">
+  <strong id="loyRedeemed">0</strong>
+  <div class="muted">Rewards Redeemed</div>
+ </div>
+</div>
+
+<section style="background:#faf8fc;padding:18px;border-radius:15px">
+ <h3>Register New Customer</h3>
+ <form id="loyForm">
+  <label>Customer Name</label>
+  <input name="name" required maxlength="100" placeholder="Enter customer name">
+  <label>Mobile Number</label>
+  <input name="phone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+  <button type="submit">+ REGISTER CUSTOMER</button>
+  <div id="loyMsg" class="msg"></div>
+ </form>
+</section>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:25px">
+ <h3>Registered Customers</h3>
+ <button type="button" id="loyRefresh">REFRESH</button>
+</div>
+
+<input id="loySearch" placeholder="Search customer name or mobile number...">
+<div id="loyList">Loading customers...</div>
+</div>
+<h2>Customer bookings</h2><div class="row"><select id="bookingFilter"><option value="">All requests</option><option>NEW</option><option>CONTACTED</option><option>CONFIRMED</option><option>COMPLETED</option><option>CANCELLED</option></select><button id="refreshBookings">REFRESH BOOKINGS</button></div><div id="bookingList">Loading...</div></div></section></main>
 <dialog id="mediaDlg" style="width:min(900px,94vw);border:0;padding:0"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#171717;color:#fff"><span>INSERT IMAGES</span><button type="button" id="closeMedia">CLOSE ✕</button></div><div style="padding:16px"><p class="muted">Tap images to select them. Select 2 or more to insert a gallery.</p><div class="row"><input type="file" id="pickFile" accept="image/jpeg,image/png,image/webp" multiple><input id="pickCaption" placeholder="Caption (optional)"></div><div id="pickGrid" class="mgrid"></div><button type="button" id="pickInsert">INSERT SELECTED</button><span id="pickMsg" class="msg"></span></div></dialog>
 <dialog id="previewDlg" style="width:min(860px,94vw);border:0;padding:0"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#171717;color:#fff"><span>PREVIEW · NOT LIVE</span><button type="button" id="closePreview">CLOSE ✕</button></div><div id="previewBody"></div></dialog>
 <script>
