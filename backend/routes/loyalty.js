@@ -29,6 +29,75 @@ router.get('/card/:token', async (req, res) => {
   }
 });
 
+// Public QR registration / existing customer recognition
+router.post('/join', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').replace(/\D/g, '');
+
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return res.status(400).json({
+        error: 'Enter a valid 10-digit mobile number.'
+      });
+    }
+
+    // Recognise existing customer by mobile number.
+    const existing = await Customer.findOne({ phone });
+
+    if (existing) {
+      return res.json({
+        existing: true,
+        message: 'Welcome back to ZENZY COLLECTION!',
+        customer: {
+          name: existing.name,
+          stamps: existing.stamps,
+          totalPurchases: existing.totalPurchases,
+          totalRewards: existing.totalRewards,
+          rewardReady: existing.stamps === 6,
+          remaining: Math.max(0, 6 - existing.stamps)
+        }
+      });
+    }
+
+    if (name.length < 2 || name.length > 100) {
+      return res.status(400).json({
+        error: 'Please enter your name.'
+      });
+    }
+
+    const customer = await Customer.create({
+      name,
+      phone
+    });
+
+    return res.status(201).json({
+      existing: false,
+      message: 'Welcome! Your ZENZY Rewards Card is ready.',
+      customer: {
+        name: customer.name,
+        stamps: 0,
+        totalPurchases: 0,
+        totalRewards: 0,
+        rewardReady: false,
+        remaining: 6
+      }
+    });
+
+  } catch (e) {
+    if (e.code === 11000) {
+      return res.status(409).json({
+        error: 'Customer already registered. Please scan again.'
+      });
+    }
+
+    console.error('Loyalty QR registration:', e);
+
+    res.status(500).json({
+      error: 'Registration failed. Please try again.'
+    });
+  }
+});
+
 // All remaining endpoints require admin login.
 router.use(protect);
 
