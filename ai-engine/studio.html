@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1">
+<title>Zenzy AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f5f1e9;color:#24211c;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#191816;color:#e5c795;
+ padding:22px;text-align:center;
+ font:24px Georgia;letter-spacing:5px
+}
+main{max-width:850px;margin:auto;padding:20px}
+section{
+ background:white;border:1px solid #e2d8c8;
+ border-radius:20px;padding:22px;margin:16px 0
+}
+h1,h2{font-family:Georgia;font-weight:500}
+small{color:#92713e;letter-spacing:2px}
+textarea{
+ width:100%;min-height:150px;padding:15px;
+ border:1px solid #d8cdbd;border-radius:12px;
+ font:16px Arial;resize:vertical
+}
+button,.download{
+ display:block;width:100%;padding:16px;
+ border:0;border-radius:12px;background:#211e19;
+ color:white;font-weight:bold;font-size:16px;
+ margin-top:15px;text-align:center;
+ cursor:pointer;text-decoration:none
+}
+button:disabled{opacity:.5}
+video{width:100%;border-radius:14px}
+#status{color:#89652f;line-height:1.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>ZENZY COLLECTION</header>
+<main>
+<small>CREATIVE WORKSPACE</small>
+<h1>Zenzy AI Studio</h1>
+
+<section>
+<h2>AI Video Generator</h2>
+<p>Local AI · No paid generation API</p>
+<textarea id="prompt"
+ placeholder="Describe your fashion video..."></textarea>
+<button id="generate">✨ Generate AI Video</button>
+<p id="status" role="status">Ready.</p>
+</section>
+
+<section>
+<h2>Video Preview</h2>
+<video id="result" controls playsinline hidden></video>
+<a id="download" class="download" hidden
+ download="Zenzy-AI-Video.mp4">Download MP4</a>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+$('generate').onclick=async()=>{
+ const prompt=$('prompt').value.trim();
+
+ if(prompt.length<3){
+  $('status').textContent='Enter a video prompt.';
+  return;
+ }
+
+ $('generate').disabled=true;
+ $('result').hidden=true;
+ $('download').hidden=true;
+ $('status').textContent=
+  'AI generating video. Keep this page open.';
+
+ try{
+  const res=await fetch('/generate',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({prompt})
+  });
+
+  const data=await res.json();
+
+  if(!res.ok){
+   throw Error(
+    typeof data.detail==='string'
+    ? data.detail : 'Generation failed.'
+   );
+  }
+
+  $('result').src=data.url;
+  $('result').hidden=false;
+  $('download').href=data.url;
+  $('download').hidden=false;
+  $('status').textContent='Video ready!';
+ }catch(e){
+  $('status').textContent=e.message;
+ }finally{
+  $('generate').disabled=false;
+ }
+};
+</script>
+</body>
+</html>
