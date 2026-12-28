@@ -32,7 +32,7 @@ res.json({
   totalPurchases: c.totalPurchases,
   totalRewards: c.totalRewards,
   rewardReady: c.stamps === 6,
-  rewardAmount: c.stamps === 6 ? 100 : 0
+  rewardAmount: rewardOf(c)
 });
   } catch (e) {
     res.status(500).json({ error: 'Unable to load card.' });
