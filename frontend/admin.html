@@ -1410,4 +1410,73 @@ bindCount('ogDescription', 'ogDescCount', 200);
   };
 })();
 </script>
+<style>
+#loyList .lt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;background:#fff;border:1px solid #eee8f1}
+#loyList .lt th{background:#f4eff9;color:#5d3f86;font-size:10px;letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px 8px}
+#loyList .lt td{padding:10px 8px;vertical-align:middle;overflow-wrap:anywhere}
+#loyList .lt th:nth-child(n+2),#loyList .lt td:nth-child(n+2){text-align:center}
+#loyList .lt th:first-child{width:40%}
+#loyList .lt small{display:block;color:#888}
+#loyList .bar{height:5px;background:#eee9f1;border-radius:9px;margin-top:5px;overflow:hidden}
+#loyList .bar i{display:block;height:100%;background:#7651a8}
+#loyList .act td{padding:0 8px 10px;border-bottom:1px solid #eee8f1}
+#loyList .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#loyList .btns button{margin:0;padding:8px 2px;font-size:10px;letter-spacing:0;border-radius:7px}
+#loyList .btns button:disabled{opacity:.35}
+#histDlg{width:min(520px,94vw);border:0;border-radius:14px;padding:0}
+#histDlg::backdrop{background:#0008}
+#histDlg header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#7651a8;color:#fff}
+#histDlg header button{margin:0;background:transparent;color:#fff;padding:4px 8px}
+#histDlg .box{max-height:65vh;overflow:auto}
+#histDlg table{width:100%;border-collapse:collapse;font-size:13px}
+#histDlg th,#histDlg td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left}
+#histDlg th{background:#f4eff9;font-size:10px;text-transform:uppercase;position:sticky;top:0}
+#histDlg td:last-child,#histDlg th:last-child{text-align:right}
+#histDlg small{display:block;color:#888}
+</style>
+<dialog id="histDlg"><header><strong id="histName"></strong><button type="button" onclick="this.closest('dialog').close()">✕</button></header><div class="box" id="histBody"></div></dialog>
+<script>
+loadLoyalty = async function(){
+ const list=$('#loyList');
+ try{
+  const r=await fetch('/api/loyalty/admin/customers?q='+encodeURIComponent($('#loySearch').value.trim()),{headers:auth()});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  const items=d.items||[];
+  $('#loyTotal').textContent=items.length;
+  $('#loyReady').textContent=items.filter(x=>x.stamps===6).length;
+  $('#loyRedeemed').textContent=items.reduce((n,x)=>n+(x.totalRewards||0),0);
+  list.innerHTML=!items.length?'<p class="muted">No customers found.</p>':
+   '<table class="lt"><thead><tr><th>Customer</th><th>Stamps</th><th>Buys</th><th>Used</th></tr></thead>'+
+   items.map(c=>`<tbody><tr>
+    <td><strong>${esc(c.name)}</strong><small>${esc(c.phone)}</small></td>
+    <td>${c.stamps===6?'<strong>Ready 🎁</strong>':c.stamps+'/6'}<div class="bar"><i style="width:${c.stamps/6*100}%"></i></div></td>
+    <td>${c.totalPurchases||0}</td><td>${c.totalRewards||0}</td></tr>
+    <tr class="act"><td colspan="4"><div class="btns">
+     <button type="button" data-loy-stamp="${c._id}" ${c.stamps===6?'disabled':''}>+ STAMP</button>
+     <button type="button" class="btn-light" data-loy-redeem="${c._id}" ${c.stamps!==6?'disabled':''}>REDEEM</button>
+     <button type="button" class="btn-light" data-loy-card="${esc(c.cardToken)}">CARD</button>
+     <button type="button" class="btn-light" data-loy-history="${c._id}">HISTORY</button>
+    </div></td></tr></tbody>`).join('')+'</table>';
+ }catch(e){list.textContent=e.message}
+};
+$('#loyRefresh').onclick=()=>loadLoyalty();
+$('#loySearch').oninput=()=>loadLoyalty();
+const oldLoyClick=$('#loyList').onclick;
+$('#loyList').onclick=async e=>{
+ const id=e.target.closest('button')?.dataset.loyHistory;
+ if(!id)return oldLoyClick(e);
+ try{
+  const r=await fetch('/api/loyalty/admin/'+id+'/history',{headers:auth()});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  $('#histName').textContent=d.name+' · History';
+  const rows=(d.history||[]).slice().reverse().map(h=>{const t=new Date(h.createdAt);return `<tr>
+   <td>${t.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}<small>${t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></td>
+   <td>${h.type==='REDEEM'?'🎁 Redeemed':'✓ Stamp'}</td><td>₹${Number(h.amount)||0}</td></tr>`}).join('');
+  $('#histBody').innerHTML=rows?'<table><tr><th>Date</th><th>Type</th><th>Amount</th></tr>'+rows+'</table>':'<p class="muted" style="padding:14px">No history yet.</p>';
+  $('#histDlg').showModal();
+ }catch(x){alert(x.message)}
+};
+</script>
 </body></html>
