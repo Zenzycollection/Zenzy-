@@ -285,7 +285,7 @@ router.post('/admin/:id/stamp', async (req, res) => {
 
     res.json({
       message: item.stamps === 6
-        ? 'Congratulations! ₹100 reward unlocked.'
+        ? 'Congratulations! ₹' + rewardOf(item) + ' reward unlocked.'
         : 'Stamp added successfully.',
       item
     });
