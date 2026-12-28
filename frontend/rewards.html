@@ -148,48 +148,112 @@ const token = location.pathname.split('/').filter(Boolean).pop();
 const esc = s => String(s || '').replace(/[&<>"']/g,
  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+
 async function loadCard(){
+ const welcome = document.getElementById('welcome');
+ const stamps = document.getElementById('stamps');
+ const progress = document.getElementById('progressText');
+ const bar = document.getElementById('bar');
+ const reward = document.getElementById('rewardText');
+ const error = document.getElementById('error');
+ const share = document.getElementById('share');
+
+ error.textContent = '';
+ progress.textContent = 'Loading your rewards...';
+ stamps.innerHTML = '';
+ bar.style.width = '0%';
+ share.disabled = true;
+
+ if(!token || token === 'rewards'){
+  progress.textContent = 'Invalid rewards card link.';
+  error.textContent = 'Please scan the ZENZY store QR code again.';
+  return;
+ }
+
+ const controller = new AbortController();
+ const timeout = setTimeout(() => controller.abort(), 12000);
+
  try{
-  const r=await fetch('/api/loyalty/card/'+encodeURIComponent(token));
-  const d=await r.json();
-  if(!r.ok)throw Error(d.error||'Card not found');
-
-  document.getElementById('welcome').textContent='Hello, '+d.name;
-  document.getElementById('stamps').innerHTML=
-   [1,2,3,4,5,6].map(n=>
-    `<div class="stamp ${n<=d.stamps?'done':''}">${
-     n<=d.stamps?'✓':n
-    }</div>`
-   ).join('');
-
-  document.getElementById('progressText').textContent=
-   d.stamps+' of 6 stamps completed';
-
-  document.getElementById('bar').style.width=
-   (d.stamps/6*100)+'%';
-
-  document.getElementById('rewardText').textContent=
-   d.rewardReady
-    ? 'Congratulations! Your ₹100 discount is unlocked. Show this card at the store.'
-    : 'Complete '+(6-d.stamps)+' more purchase(s) to unlock your ₹100 discount.';
-
-  document.getElementById('share').onclick=async()=>{
-   const url=location.href;
-   if(navigator.share){
-    await navigator.share({
-     title:'ZENZY Rewards',
-     text:'Check my ZENZY COLLECTION rewards card.',
-     url
-    });
-   }else if(navigator.clipboard){
-    await navigator.clipboard.writeText(url);
-    alert('Rewards card link copied!');
+  const response = await fetch(
+   '/api/loyalty/card/' + encodeURIComponent(token),
+   {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' },
+    cache: 'no-store',
+    signal: controller.signal
    }
-  };
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if(!response.ok){
+   throw new Error(
+    data.error || 'Unable to find this rewards card.'
+   );
+  }
+
+  const count = Number(data.stamps);
+
+  if(!Number.isInteger(count) || count < 0 || count > 6){
+   throw new Error('Invalid rewards data. Please contact the store.');
+  }
+
+  welcome.textContent = 'Hello, ' + data.name;
+
+  stamps.innerHTML = [1,2,3,4,5,6].map(n => `
+   <div class="stamp ${n <= count ? 'done' : ''}">
+    ${n <= count ? '✓' : n}
+   </div>
+  `).join('');
+
+  progress.textContent = count + ' of 6 stamps completed';
+
+  bar.style.width = (count / 6 * 100) + '%';
+
+  reward.textContent = count === 6
+   ? 'Congratulations! Your ₹100 discount is unlocked. Show this card at the store.'
+   : 'Complete ' + (6-count) +
+     ' more purchase(s) to unlock your ₹100 discount.';
+
+  share.disabled = false;
+
  }catch(e){
-  document.getElementById('error').textContent=e.message;
+  progress.textContent = 'Rewards could not be loaded.';
+
+  error.textContent = e.name === 'AbortError'
+   ? 'Server is taking too long. Please refresh and try again.'
+   : e.message || 'Connection problem. Please try again.';
+
+  stamps.innerHTML = '';
+  bar.style.width = '0%';
+
+ }finally{
+  clearTimeout(timeout);
  }
 }
+
+loadCard();
+
+document.getElementById('share').onclick = async () => {
+ try{
+  if(navigator.share){
+   await navigator.share({
+    title: 'ZENZY Rewards',
+    text: 'Check my ZENZY COLLECTION rewards card.',
+    url: location.href
+   });
+  }else{
+   await navigator.clipboard.writeText(location.href);
+   alert('Rewards card link copied!');
+  }
+ }catch(e){
+  if(e.name !== 'AbortError'){
+   alert('Unable to share. Please copy the page link.');
+  }
+ }
+};
+
+  
 loadCard();
  @media(max-width:400px){
 
