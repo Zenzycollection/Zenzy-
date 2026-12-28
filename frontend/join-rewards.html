@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21182e">
+<title>Join ZENZY Rewards</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:22px 15px;min-height:100vh;
+ background:linear-gradient(145deg,#21182e,#7651a8);
+ font-family:Arial,sans-serif;color:#28212f;
+ display:flex;align-items:center;justify-content:center
+}
+.card{
+ width:100%;max-width:440px;background:white;
+ padding:28px 23px;border-radius:25px;
+ box-shadow:0 20px 60px #0003
+}
+.brand{text-align:center;margin-bottom:25px}
+.brand h1{
+ font-family:Georgia,serif;letter-spacing:5px;
+ font-size:34px;color:#7651a8;margin:0
+}
+.brand p{font-size:10px;letter-spacing:4px;color:#999}
+.tag{
+ display:inline-block;padding:8px 12px;
+ border-radius:30px;background:#f3ecfa;
+ color:#7651a8;font-size:10px;font-weight:bold
+}
+h2{font-size:24px;margin:17px 0 7px}
+.muted{color:#817988;font-size:13px;line-height:1.6}
+label{display:block;font-size:11px;font-weight:bold;margin:17px 0 7px}
+input{
+ width:100%;padding:15px;border:1px solid #e7e0eb;
+ border-radius:11px;font-size:15px;outline:none
+}
+input:focus{border-color:#7651a8}
+button{
+ width:100%;padding:16px;border:0;border-radius:11px;
+ background:#7651a8;color:white;font-weight:bold;
+ margin-top:20px;font-size:14px
+}
+#result{display:none;margin-top:20px}
+.success{
+ background:#f5effa;padding:18px;border-radius:16px;
+ text-align:center
+}
+.success h3{color:#7651a8}
+.stamps{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:13px;margin:20px 10px
+}
+.stamp{
+ aspect-ratio:1;border:2px solid #e8e0ed;
+ border-radius:50%;display:grid;place-items:center;
+ font-weight:bold;color:#aaa;font-size:21px
+}
+.stamp.done{background:#7651a8;color:white;border-color:#7651a8}
+.reward{
+ background:#f5effa;padding:18px;border-radius:15px;
+ text-align:center
+}
+.reward strong{font-size:32px;color:#7651a8}
+#error{color:#bd3434;font-size:13px}
+.small{font-size:11px;color:#999;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="brand">
+  <h1>ZENZY</h1>
+  <p>COLLECTION</p>
+ </div>
+
+ <span class="tag">EXCLUSIVE CUSTOMER REWARDS</span>
+ <h2 id="heading">Join the ZENZY Family!</h2>
+ <p class="muted" id="intro">
+  Shop with us, collect 6 stamps and unlock a
+  ₹100 shopping discount.
+ </p>
+
+ <form id="joinForm">
+  <label for="name">YOUR NAME</label>
+  <input id="name" name="name" maxlength="100"
+   placeholder="Enter your full name" autocomplete="name">
+
+  <label for="phone">MOBILE NUMBER</label>
+  <input id="phone" name="phone" type="tel"
+   inputmode="numeric" maxlength="10"
+   pattern="[6-9][0-9]{9}" required
+   placeholder="Enter 10-digit mobile number"
+   autocomplete="tel-national">
+
+  <button type="submit" id="submitBtn">
+   JOIN ZENZY REWARDS
+  </button>
+  <p id="error" role="alert"></p>
+ </form>
+
+ <section id="result">
+  <div class="success">
+   <div style="font-size:35px">✨</div>
+   <h3 id="welcome">Welcome!</h3>
+   <p class="muted" id="resultText"></p>
+  </div>
+
+  <h3>Your Digital Stamp Card</h3>
+  <div class="stamps" id="stamps"></div>
+
+  <p class="muted" id="progress"></p>
+
+  <div class="reward">
+   <div style="font-size:27px">🎁</div>
+   <strong>₹100</strong>
+   <h3>Shopping Discount</h3>
+   <p class="muted" id="rewardText"></p>
+  </div>
+
+  <p class="muted" style="text-align:center;margin-top:15px">
+   Show this screen to the ZENZY store team for assistance.
+  </p>
+  <button type="button" onclick="location.reload()">
+   DONE
+  </button>
+ </section>
+
+ <p class="small">
+  ZENZY COLLECTION · Shop More. Earn More.
+ </p>
+</main>
+
+<script>
+const form=document.getElementById('joinForm');
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ const name=document.getElementById('name').value.trim();
+ const phone=document.getElementById('phone').value.replace(/\D/g,'');
+ const error=document.getElementById('error');
+ const btn=document.getElementById('submitBtn');
+
+ error.textContent='';
+
+ if(!/^[6-9]\d{9}$/.test(phone)){
+  error.textContent='Enter a valid 10-digit mobile number.';
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent='PLEASE WAIT...';
+
+ try{
+  const response=await fetch('/api/loyalty/join',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({name,phone})
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'Something went wrong.');
+
+  const c=data.customer;
+
+  document.getElementById('heading').textContent=
+   c.stamps===6?'Your ₹100 Reward is Ready!':
+   data.existing?'Welcome Back, '+c.name+'!':
+   'Welcome to ZENZY, '+c.name+'!';
+
+  document.getElementById('intro').textContent=data.message;
+
+  document.getElementById('welcome').textContent=
+   data.existing?'Good to see you again!':'Your rewards journey starts now!';
+
+  document.getElementById('resultText').textContent=
+   data.existing
+   ? 'Your existing rewards have been found.'
+   : 'Your new Digital Rewards Card has been created.';
+
+  document.getElementById('stamps').innerHTML=
+   [1,2,3,4,5,6].map(n=>
+    `<div class="stamp ${n<=c.stamps?'done':''}">${
+     n<=c.stamps?'✓':n
+    }</div>`
+   ).join('');
+
+  document.getElementById('progress').textContent=
+   c.stamps+' / 6 stamps completed · '+
+   c.remaining+' more purchase(s) to reward';
+
+  document.getElementById('rewardText').textContent=
+   c.rewardReady
+   ? 'Congratulations! Your ₹100 discount is unlocked. Ask the store team to redeem it.'
+   : 'Complete '+c.remaining+' more purchases to unlock your ₹100 discount.';
+
+  form.style.display='none';
+  document.getElementById('result').style.display='block';
+
+ }catch(err){
+  error.textContent=err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent='JOIN ZENZY REWARDS';
+ }
+});
+</script>
+</body>
+</html>
