@@ -325,7 +325,7 @@ router.post('/admin/:id/redeem', async (req, res) => {
     }
 
     res.json({
-      message: '₹100 discount redeemed. New stamp cycle started.',
+      message: '₹' + amount + ' discount redeemed. New stamp cycle started.',
       item
     });
   } catch (e) {
