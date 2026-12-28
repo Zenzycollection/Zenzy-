@@ -5,6 +5,12 @@ const protect = require('../middleware/adminAuth');
 const Customer = require('../models/LoyaltyCustomer');
 
 const router = express.Router();
+const rewardOf = c => {
+  let total = 0;
+  for (const h of c?.history || [])
+    total = h.type === 'REDEEM' ? 0 : total + (h.amount || 0);
+  return Math.round(total * 0.1);
+};
 
 // Customer's card is public, but token is private and unguessable.
 router.get('/card/:token', async (req, res) => {
