@@ -516,7 +516,7 @@ $('#loyList').onclick=async e=>{
  }
 
  if(redeem){
-  if(!confirm('Confirm ₹100 discount redemption? This starts a new stamp cycle.'))return;
+if(!confirm('Confirm '+b.textContent.trim()+'? This starts a new stamp cycle.'))return;
 
   try{
    const r=await fetch('/api/loyalty/admin/'+redeem+'/redeem',{
