@@ -368,6 +368,8 @@ document.getElementById('loyaltyQrPrint').onclick=()=>{
 };
 
 async function loadLoyalty(){
+ generateLoyaltyQR();
+
  const list=$('#loyList');
  if(!list)return;
 
