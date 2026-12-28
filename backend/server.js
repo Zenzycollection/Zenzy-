@@ -75,6 +75,10 @@ app.use('/api/taxonomy', needDb, require('./routes/taxonomy'));
 app.use('/api/settings', needDb, require('./routes/settings'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
+app.get('/rewards/:token', (req, res) => {
+  res.sendFile(path.join(FRONT, 'rewards.html'));
+});
+
 app.use(express.static(FRONT));
 app.get('/admin', (req, res) => res.sendFile(path.join(FRONT, 'admin.html')));
 app.get('/admin/products', (req, res) => res.sendFile(path.join(FRONT, 'admin-products.html')));
