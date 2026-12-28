@@ -108,6 +108,25 @@ button{
 .footer{text-align:center;font-size:11px;color:#999;margin:20px}
 #error{color:#b33;text-align:center}
 </style>
+<style>
+@media (min-width:700px){
+ body{display:flex;align-items:center;justify-content:center;padding:32px}
+ .wrap{max-width:900px}
+ .card{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;align-content:start;padding:40px 48px}
+ .brand{grid-column:1/-1}
+ .tag{justify-self:start}
+ .tag,h2,h2+.muted,.stamps,#progressText,.progress{grid-column:1}
+ h2{font-size:30px}
+ .muted{font-size:16px}
+ .stamps{grid-template-columns:repeat(3,96px);max-width:none;width:100%;gap:20px}
+ .stamp{width:96px;height:96px;font-size:26px}
+ .card .reward{grid-column:2;grid-row:2/span 5;margin:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
+ .reward strong{font-size:52px}
+ .reward h3{font-size:24px}
+ #share{grid-column:2;grid-row:7;font-size:16px}
+ #error{grid-column:1/-1}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
