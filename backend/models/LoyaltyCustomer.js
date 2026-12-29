@@ -72,24 +72,20 @@ const schema = new mongoose.Schema({
 schema.index({ createdAt: -1 });
 
 // पुराने customers के लिए पहली बार में छोटा link बनाता है
+schema.pre('save', async function () {
+  if (this.isNew && !this.slug) this.slug = await makeSlug(this.name);
+});
+
 schema.statics.ensureSlug = async function (c) {
-  if (c.slug) return c.slug;
-  for (let i = 0; i < 5; i++) {
-    try {
-      await this.updateOne(
-        { _id: c._id, slug: { $exists: false } },
-        { $set: { slug: makeSlug(c.name) } },
-        { timestamps: false }
-      );
-      break;
-    } catch (e) {
-      if (e.code !== 11000) throw e;
-    }
-  }
+  if (/-zc\d+$/.test(c.slug || '')) return c.slug;
+  await this.updateOne(
+    { _id: c._id, slug: c.slug || { $exists: false } },
+    { $set: { slug: await makeSlug(c.name) } },
+    { timestamps: false }
+  );
   const saved = await this.findById(c._id).select('slug').lean();
   return saved?.slug || c.cardToken;
 };
-
 module.exports =
   mongoose.models.LoyaltyCustomer ||
   mongoose.model('LoyaltyCustomer', schema);
