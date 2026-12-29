@@ -27,7 +27,8 @@ router.get('/card/:token', async (req, res) => {
     res.set('Cache-Control', 'no-store');
 
 res.json({
-  success: true,
+    success: true,
+  slug: await Customer.ensureSlug(c),
   name: c.name,
   stamps: c.stamps,
   totalPurchases: c.totalPurchases,
