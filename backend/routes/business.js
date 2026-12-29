@@ -694,15 +694,19 @@ router.post('/sales-returns', asyncRoute(async (req, res) => {
         Number(item.returnedQuantity || 0) >= item.quantity
       );
 
+            const dueCut = Math.min(sale.due || 0, refundTotal);
+      sale.due = Math.round(((sale.due || 0) - dueCut) * 100) / 100;
+      const cashRefund = Math.round((refundTotal - dueCut) * 100) / 100;
+
       if (fullyReturned) sale.status = 'returned';
 
       await sale.save({ session });
 
-      if (refundTotal > 0) {
+      if (cashRefund > 0) {
         await Payment.create([{
           type: 'refund',
           direction: 'out',
-          amount: refundTotal,
+          amount: cashRefund,
           method: clean(b.refundMethod) || 'cash',
           reference: created[0].returnNo,
           description: 'Customer sales return refund'
