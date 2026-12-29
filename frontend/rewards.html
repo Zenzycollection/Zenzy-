@@ -593,11 +593,13 @@ async function loadCard(){
    history.replaceState(null, '', '/rewards/' + data.slug);
   }
 
-  stamps.innerHTML = [1,2,3,4,5,6].map(n => `
-   <div class="stamp ${n <= count ? 'done' : ''}">
+  
+stamps.innerHTML = [1,2,3,4,5,6].map(n => `
+  <div class="stamp ${n <= count ? 'done' : ''}">
     ${n <= count ? '✓' : '🎁'}
-   </div>
-  `).join('');
+  </div>
+`).join('');
+
 progress.textContent = count === 6 ? 'आपका Gift तैयार है! 🎉' : 'आपका सरप्राइज़ पास आ रहा है ✨';
 
   bar.style.width = (count / 6 * 100) + '%';
