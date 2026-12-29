@@ -350,16 +350,44 @@ document.getElementById('loyaltyQrPrint').onclick=()=>{
 
  w.document.write(`
   <!DOCTYPE html>
-  <html>
+  <html lang="hi">
   <head>
-   <title>ZENZY COLLECTION Rewards QR</title>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>ZENZY Rewards QR</title>
+   <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#f4f2f7;font-family:Arial,sans-serif;text-align:center;color:#21182e}
+    .poster{width:100%;max-width:420px;background:#fff;border:3px solid #7651a8;border-radius:22px;padding:28px 20px}
+    h1{margin:0;color:#7651a8;font-size:26px;letter-spacing:4px}
+    h2{margin:14px 0;font-size:21px;line-height:1.5}
+    img{width:100%;max-width:260px;aspect-ratio:1;margin:8px 0}
+    h3{margin:14px 0 8px;font-size:20px;color:#7651a8}
+    p{margin:0;font-size:15px;line-height:1.6;color:#555}
+    @media(min-width:700px){
+     .poster{max-width:560px;padding:40px}
+     h1{font-size:36px}
+     h2{font-size:28px}
+     img{max-width:340px}
+     h3{font-size:26px}
+     p{font-size:18px}
+    }
+    @media print{
+     @page{margin:10mm}
+     body{min-height:0;background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+     .poster{max-width:150mm;break-inside:avoid}
+     img{max-width:90mm}
+    }
+   </style>
   </head>
-  <body style="font-family:Arial;text-align:center;padding:35px">
-   <h1 style="letter-spacing:5px">ZENZY COLLECTION</h1>
-   <h2>SCAN & JOIN OUR REWARDS CLUB</h2>
-   <img src="${src}" style="width:260px;height:260px">
-   <h3>6 Purchases = 10% Discount</h3>
-   <p>Scan this QR code to register or check your rewards.</p>
+  <body>
+   <div class="poster">
+    <h1>ZENZY COLLECTION</h1>
+    <h2>Scan कीजिए और हमारे<br>Rewards Club से जुड़िए</h2>
+    <img src="${src}" alt="QR Code">
+    <h3>🎁 आपके लिए एक खास सरप्राइज़!</h3>
+    <p>Register करने या अपना तोहफ़ा देखने के लिए यह QR Code Scan करें।</p>
+   </div>
    <script>window.onload=()=>window.print();<\/script>
   </body>
   </html>
