@@ -29,34 +29,44 @@ function connectDb() {
 }
 const needDb = (req, res, next) => connectDb().then(() => next()).catch(e => { console.error('Mongo error:', e.message); res.status(503).json({ error: 'Database is not configured or unreachable. Set MONGO_URI.' }); });
 
-const orders = [];
+const { Order, Message } = require('./models/Inbox');
 
 const emailOk = v => /^\S+@\S+\.\S+$/.test(v || '');
+const clean = (v, max) => String(v || '').trim().slice(0, max);
 
 app.get('/api/health', (req, res) => res.json({ ok: true, db: mongoose.connection.readyState === 1 }));
 const productsRouter = require('./routes/products')(connectDb, seedProducts);
 app.use('/api/products', productsRouter);
 app.get('/api/categories', async (req, res) => res.json(['All', ...new Set((await productsRouter.getAll()).map(p => p.category))]));
-app.post('/api/orders', async (req, res) => {
-  const products = await productsRouter.getAll();
-  const c = (req.body && req.body.customer) || {}, items = Array.isArray(req.body && req.body.items) ? req.body.items : [];
-  if (!String(c.name || '').trim() || !emailOk(c.email) || !String(c.phone || '').trim() || !String(c.address || '').trim()) return res.status(400).json({ error: 'Please fill in all delivery details.' });
-  if (!items.length) return res.status(400).json({ error: 'Your bag is empty.' });
-  let total = 0;
-  for (const it of items) {
-    const p = products.find(x => x.id === it.id), qty = Math.floor(Number(it.qty));
-    if (!p || p.inStock === false || !(qty > 0 && qty <= 20)) return res.status(400).json({ error: 'One or more items are invalid.' });
-    total += p.price * qty;
-  }
-  const orderId = 'ZEN-' + crypto.randomBytes(3).toString('hex').toUpperCase();
-  orders.push({ orderId, total, createdAt: new Date() });
-  if (orders.length > 500) orders.shift();
-  res.status(201).json({ orderId, total, demo: true });
+app.post('/api/orders', needDb, async (req, res, next) => {
+  try {
+    const products = await productsRouter.getAll();
+    const c = (req.body && req.body.customer) || {}, items = Array.isArray(req.body && req.body.items) ? req.body.items : [];
+    const customer = { name: clean(c.name, 100), email: clean(c.email, 254), phone: clean(c.phone, 20), address: clean(c.address, 500) };
+    if (!customer.name || !emailOk(customer.email) || !customer.phone || !customer.address) return res.status(400).json({ error: 'Please fill in all delivery details.' });
+    if (!items.length) return res.status(400).json({ error: 'Your bag is empty.' });
+    if (items.length > 50) return res.status(400).json({ error: 'Too many items in one order.' });
+    let total = 0;
+    const lines = [];
+    for (const it of items) {
+      const p = products.find(x => x.id === (it && it.id)), qty = Math.floor(Number(it && it.qty));
+      if (!p || p.inStock === false || !(qty > 0 && qty <= 20)) return res.status(400).json({ error: 'One or more items are invalid.' });
+      total += p.price * qty;
+      lines.push({ id: p.id, name: p.name, size: clean(it.size, 20), qty, price: p.price });
+    }
+    const orderId = 'ZEN-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+    await Order.create({ orderId, customer, items: lines, total });
+    res.status(201).json({ orderId, total });
+  } catch (e) { next(e); }
 });
-app.post('/api/contact', (req, res) => {
-  const b = req.body || {};
-  if (!String(b.name || '').trim() || !emailOk(b.email) || !String(b.message || '').trim()) return res.status(400).json({ error: 'Please enter name, email and message.' });
-  res.json({ message: 'Thanks, we will get back to you soon.' });
+app.post('/api/contact', needDb, async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    const name = clean(b.name, 100), email = clean(b.email, 254), message = clean(b.message, 3000);
+    if (!name || !emailOk(email) || !message) return res.status(400).json({ error: 'Please enter name, email and message.' });
+    await Message.create({ name, email, message });
+    res.json({ message: 'Thanks, we will get back to you soon.' });
+  } catch (e) { next(e); }
 });
 
 // Authentication API
