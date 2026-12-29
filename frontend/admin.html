@@ -456,7 +456,7 @@ async function loadLoyalty(){
      </button>
 
      <button class="btn-light"
-      data-loy-card="${esc(c.cardToken)}">
+      data-loy-card="${esc(c.slug||c.cardToken)}">
       CUSTOMER CARD
      </button>
 
@@ -1484,7 +1484,7 @@ loadLoyalty = async function(){
     <tr class="act"><td colspan="4"><div class="btns">
      <button type="button" data-loy-stamp="${c._id}" ${c.stamps===6?'disabled':''}>+ STAMP</button>
      <button type="button" class="btn-light" data-loy-redeem="${c._id}" ${c.stamps!==6?'disabled':''}>REDEEM ₹${c.rewardAmount}</button>
-     <button type="button" class="btn-light" data-loy-card="${esc(c.cardToken)}">CARD</button>
+     <button type="button" class="btn-light" data-loy-card="${esc(c.slug||c.cardToken)}">CARD</button>
      <button type="button" class="btn-light" data-loy-history="${c._id}">HISTORY</button>
     </div></td></tr></tbody>`).join('')+'</table>';
  }catch(e){list.textContent=e.message}
