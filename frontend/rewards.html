@@ -249,11 +249,10 @@ progress.textContent = count === 6 ? 'आपका Gift तैयार है! 
 
   bar.style.width = (count / 6 * 100) + '%';
 
-    const amt = '₹' + (data.rewardAmount || 0);
-  document.getElementById('amount').textContent = count === 6 ? amt : '10%';
+      document.getElementById('amount').textContent = count === 6 ? 'बधाई हो! 🎉' : 'सरप्राइज़ 🤩';
   reward.textContent = count === 6
-   ? 'Congratulations! Your ' + amt + ' discount is unlocked. Show this card at the store.'
-   : 'Complete ' + (6-count) + ' more purchase(s) to unlock. Earned so far: ' + amt;
+   ? 'आपका खास तोहफ़ा Unlock हो गया! Store पर यह Card दिखाइए।'
+   : 'Shopping करते रहिए, एक खास तोहफ़ा आपका इंतज़ार कर रहा है!';
 
   share.disabled = false;
 
