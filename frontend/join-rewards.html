@@ -136,7 +136,7 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();
 
  const name=document.getElementById('name').value.trim();
- const phone=document.getElementById('phone').value.replace(/\D/g,'');
+ const phone=document.getElementById('phone').value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');
  const error=document.getElementById('error');
  const btn=document.getElementById('submitBtn');
 
