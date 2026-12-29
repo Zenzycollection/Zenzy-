@@ -1017,13 +1017,21 @@ router.get('/reports', asyncRoute(async (req, res) => {
     }).lean()
   ]);
 
-  const revenue = sales.reduce((s, x) => s + x.subtotal, 0);
-  const discount = sales.reduce((s, x) => s + x.discount, 0);
-  const tax = sales.reduce((s, x) => s + x.taxAmount, 0);
-
-  const cogs = sales.reduce((s, sale) =>
-    s + sale.items.reduce((a, item) =>
-      a + item.quantity * item.unitCost, 0), 0);
+    let revenue = 0, discount = 0, tax = 0, cogs = 0;
+  for (const sale of sales) {
+    let gross = 0, kept = 0;
+    for (const item of sale.items) {
+      const qty = item.quantity - (item.returnedQuantity || 0);
+      const base = item.unitPrice * qty;
+      const gst = base * (item.gstRate || 0) / 100;
+      revenue += base;
+      tax += gst;
+      cogs += (item.unitCost || 0) * qty;
+      gross += item.total || 0;
+      kept += base + gst;
+    }
+    discount += gross ? (sale.discount || 0) * kept / gross : 0;
+  }
 
   const expenseTotal = expenses.reduce((s, x) => s + x.amount, 0);
   const grossProfit = revenue - discount - cogs;
