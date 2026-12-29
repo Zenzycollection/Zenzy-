@@ -422,7 +422,7 @@ async function loadLoyalty(){
   list.innerHTML=items.length?items.map(c=>`
    <div class="loy-card">
     <strong>${esc(c.name)}</strong>
-        <div class="muted"><a href="https://wa.me/91${esc(c.phone)}?text=${encodeURIComponent('Namaste ' + c.name + ' ji! ZENZY COLLECTION me aapka swagat hai. Aapka Rewards Card: ' + location.origin + '/rewards/' + (c.slug || c.cardToken))}" target="_blank" rel="noopener">${esc(c.phone)} 💬</a></div>
+        <div class="muted"><a href="https://wa.me/91${esc(c.phone)}?text=${encodeURIComponent( Rewards Card: '🎁 ' + c.name + ' जी, एक तोहफ़ा आपका इंतज़ार कर रहा है!\n\nZENZY COLLECTION परिवार में आपका स्वागत है 💜\nहर खरीदारी आपको ले जाएगी एक ख़ास गिफ़्ट रिवॉर्ड के और करीब ✨\n\nक्या होगा आपका सरप्राइज़? 🤫\nअपना रिवॉर्ड कार्ड यहाँ देखिए 👇\n' + location.origin + '/rewards/' + (c.slug || c.cardToken))}" target="_blank" rel="noopener">${esc(c.phone)} 💬</a></div>
 
     <div class="loy-dots">
      ${[1,2,3,4,5,6].map(n=>`
