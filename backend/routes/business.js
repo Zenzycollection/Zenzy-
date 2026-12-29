@@ -1516,7 +1516,7 @@ router.put('/sales/:id', asyncRoute(async (req, res) => {
           reference: sale.saleNo, createdBy: req.admin.email || req.admin.role }], { session });
       }
 
-      Object.assign(sale, { customer: customer?._id, customerName: customer?.name || 'Walk-in Customer',
+      Object.assign(sale, { customer: customer?._id, customerName: customer?.name || clean(b.customerName) || (sale.customer ? 'Walk-in Customer' : sale.customerName),
         items: rows, subtotal, discount, taxAmount, total, paid,
         due: Math.round((total - paid) * 100) / 100,
         paymentMethod: clean(b.paymentMethod) || 'cash',
