@@ -194,7 +194,8 @@ router.use(protect);
 // Admin: list customers
 router.get('/admin/customers', async (req, res) => {
   try {
-    const q = String(req.query.q || '').trim();
+    const q = String(req.query.q || '').trim().slice(0, 60)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filter = q ? {
       $or: [
         { name: { $regex: q, $options: 'i' } },
