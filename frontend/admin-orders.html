@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orders | Zenzy Admin</title>
+
+<style>
+body {
+  font: 15px/1.5 Arial, sans-serif;
+  background: #F5F1E9;
+  margin: 0;
+  padding: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+select {
+  display: block;
+  margin-top: 8px;
+  padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<p><a href="/admin">← Admin</a></p>
+
+<h2>Orders</h2>
+<div id="orders">Loading...</div>
+
+<h2>Messages</h2>
+<div id="messages"></div>
+
+<script>
+const token = localStorage.getItem('zenzy-admin-token');
+
+const $ = id => document.getElementById(id);
+
+const call = async (url, options = {}) => {
+  const r = await fetch('/api/inbox' + url, {
+    ...options,
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    }
+  });
+
+  const d = await r.json();
+
+  if (!r.ok) throw Error(d.error);
+
+  return d;
+};
+
+const card = text =>
+  Object.assign(document.createElement('div'), {
+    className: 'card',
+    textContent: text
+  });
+
+const when = d => new Date(d).toLocaleString('en-IN');
+
+call('').then(({ orders, messages }) => {
+
+  $('orders').textContent =
+    orders.length ? '' : 'No orders yet.';
+
+  orders.forEach(o => {
+
+    const el = card([
+      o.orderId + ' · ₹' + o.total + ' · ' + when(o.createdAt),
+
+      o.customer.name + ' · ' +
+      o.customer.phone + ' · ' +
+      o.customer.email,
+
+      o.customer.address,
+
+      ...o.items.map(
+        i => i.name + ' (' + i.size + ') × ' + i.qty
+      )
+    ].join('\n'));
+
+    const s = document.createElement('select');
+
+    [
+      'NEW',
+      'CONFIRMED',
+      'SHIPPED',
+      'DELIVERED',
+      'CANCELLED'
+    ].forEach(x => s.add(new Option(x, x)));
+
+    s.value = o.status;
+
+    s.onchange = () =>
+      call('/' + o._id, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: s.value
+        })
+      }).catch(e =>
+        $('orders').prepend(card(e.message))
+      );
+
+    el.append(s);
+
+    $('orders').append(el);
+  });
+
+  messages.forEach(m =>
+    $('messages').append(
+      card(
+        m.name + ' · ' +
+        m.email + ' · ' +
+        when(m.createdAt) +
+        '\n' + m.message
+      )
+    )
+  );
+
+}).catch(e => {
+  $('orders').textContent =
+    e.message + ' (Pehle /admin par login karo.)';
+});
+
+</script>
+</body>
+</html>
