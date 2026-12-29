@@ -1366,7 +1366,11 @@ router.put('/expenses/:id', asyncRoute(async (req, res) => {
   ['title', 'category', 'amount', 'paymentMethod', 'notes', 'expenseDate']
     .forEach(k => { if (req.body[k] !== undefined) b[k] = req.body[k]; });
   const item = await Expense.findByIdAndUpdate(req.params.id, b, { new: true, runValidators: true });
-  if (!item) return res.status(404).json({ error: 'Expense not found.' });
+    if (!item) return res.status(404).json({ error: 'Expense not found.' });
+  await Payment.updateOne(
+    { type: 'expense', reference: item._id.toString() },
+    { $set: { amount: item.amount, method: item.paymentMethod, description: item.title, date: item.expenseDate } }
+  );
   res.json({ item });
 }));
 
