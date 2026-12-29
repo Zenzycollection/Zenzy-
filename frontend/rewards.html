@@ -242,7 +242,7 @@ async function loadCard(){
 
   stamps.innerHTML = [1,2,3,4,5,6].map(n => `
    <div class="stamp ${n <= count ? 'done' : ''}">
-    ${n <= count ? '✓' : n}
+    ${n <= count ? '✓' : '🎁'}
    </div>
   `).join('');
 progress.textContent = count === 6 ? 'आपका Gift तैयार है! 🎉' : 'आपका सरप्राइज़ पास आ रहा है ✨';
