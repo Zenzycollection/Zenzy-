@@ -209,7 +209,9 @@ router.get('/admin/customers', async (req, res) => {
       .limit(100)
       .lean();
 
-    res.json({ items: items.map(c => ({ ...c, rewardAmount: rewardOf(c) })) });
+res.json({ items: await Promise.all(items.map(async c => ({
+      ...c, slug: await Customer.ensureSlug(c), rewardAmount: rewardOf(c)
+    }))) });
   } catch (e) {
     res.status(500).json({ error: 'Unable to load customers.' });
   }
