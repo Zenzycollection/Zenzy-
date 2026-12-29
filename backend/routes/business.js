@@ -833,13 +833,17 @@ router.post('/purchase-returns', asyncRoute(async (req, res) => {
         notes: clean(b.notes)
       }], { session });
 
+            const dueCut = Math.min(purchase.due || 0, refundTotal);
+      purchase.due = Math.round(((purchase.due || 0) - dueCut) * 100) / 100;
+      const cashRefund = Math.round((refundTotal - dueCut) * 100) / 100;
+
       await purchase.save({ session });
 
-      if (refundTotal > 0) {
+      if (cashRefund > 0) {
         await Payment.create([{
           type: 'refund',
           direction: 'in',
-          amount: refundTotal,
+          amount: cashRefund,
           method: clean(b.refundMethod) || 'bank',
           reference: created[0].returnNo,
           description: 'Supplier purchase return refund / credit'
