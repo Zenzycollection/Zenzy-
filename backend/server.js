@@ -83,6 +83,7 @@ app.use('/api/loyalty', needDb, require('./routes/loyalty'));
 app.use('/api/media', needDb, require('./routes/media'));
 app.use('/api/taxonomy', needDb, require('./routes/taxonomy'));
 app.use('/api/settings', needDb, require('./routes/settings'));
+app.use('/api/inbox', needDb, require('./routes/inbox'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 app.get('/join-rewards', (req, res) => {
