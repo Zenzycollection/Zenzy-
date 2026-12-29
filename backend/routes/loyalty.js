@@ -133,7 +133,7 @@ router.post('/join', async (req, res) => {
         success: true,
         existing: true,
         message: 'Welcome back to ZENZY COLLECTION!',
-        cardUrl: '/rewards/' + customer.cardToken,
+        cardUrl: '/rewards/' + await Customer.ensureSlug(customer),
         customer: {
           name: customer.name,
           stamps: customer.stamps,
@@ -163,7 +163,7 @@ router.post('/join', async (req, res) => {
       success: true,
       existing: false,
       message: 'Your ZENZY Rewards Card has been created!',
-      cardUrl: '/rewards/' + customer.cardToken,
+      cardUrl: '/rewards/' + await Customer.ensureSlug(customer),
       customer: {
         name: customer.name,
         stamps: 0,
