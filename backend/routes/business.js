@@ -995,13 +995,12 @@ router.post('/accounts', asyncRoute(async (req, res) => {
 // --------------------------------------------------
 
 router.get('/reports', asyncRoute(async (req, res) => {
-  const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  const to = req.query.to ? new Date(req.query.to) : new Date();
+    const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+  const from = new Date(String(req.query.from || today.slice(0, 8) + '01').slice(0, 10) + 'T00:00:00+05:30');
+  const to = new Date(String(req.query.to || today).slice(0, 10) + 'T23:59:59.999+05:30');
 
   if (isNaN(from.getTime()) || isNaN(to.getTime()) || from > to)
     return res.status(400).json({ error: 'Invalid report dates.' });
-
-  to.setHours(23, 59, 59, 999);
 
   const [sales, purchases, expenses] = await Promise.all([
     Sale.find({
