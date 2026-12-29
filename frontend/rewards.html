@@ -411,38 +411,125 @@ body {
 
 </head>
 <body>
+
 <div class="wrap">
+
  <div class="card">
+
   <div class="brand">
    <h1>ZENZY</h1>
    <p>COLLECTION</p>
   </div>
 
-  <span class="tag">CUSTOMER REWARDS</span>
+  <span class="tag">✦ YOUR EXCLUSIVE REWARD CARD</span>
+
   <h2 id="welcome">Your Rewards Card</h2>
-  <p class="muted">हर खरीदारी आपको आपके तोहफ़े के और करीब ले जाती है।</p>
+
+  <p class="muted">
+   हर खरीदारी आपको खुशियों और शानदार उपहारों के करीब ले जाती है। 💜
+  </p>
 
   <div class="stamps" id="stamps"></div>
 
-  <p class="muted" id="progressText">Loading rewards...</p>
-  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p class="muted" id="progressText">
+   आपका सरप्राइज़ पास आ रहा है ✨
+  </p>
 
-  <div class="reward">
-   <div style="font-size:30px">🎁</div>
-<strong id="amount">सरप्राइज़ 🤩</strong>
-<h3>सिर्फ़ आपके लिए</h3>
-   <p class="muted" id="rewardText">
-    आपका खास Reward आ रहा है...
-   </p>
+  <div class="progress">
+   <div class="bar" id="bar"></div>
   </div>
 
-  <button id="share" type="button">अपना Reward Card Share करें</button>
+  <div class="reward">
+
+   <div style="font-size:42px">🎁</div>
+
+   <strong id="amount">सरप्राइज़! 🤩</strong>
+
+   <h3>सिर्फ़ आपके लिए 💜</h3>
+
+   <p class="muted" id="rewardText">
+    Shopping करते रहिए, एक खास तोहफ़ा आपका इंतज़ार कर रहा है!
+   </p>
+
+  </div>
+
+  <div class="reward-showcase">
+
+   <p class="showcase-title">
+    ✨ आपके लिए आकर्षक उपहारों का शानदार संग्रह ✨
+   </p>
+
+   <div class="gift-grid">
+
+    <div class="gift-item">
+     <span>👜</span>
+     <b>स्टाइलिश हैंडबैग</b>
+    </div>
+
+    <div class="gift-item">
+     <span>⌚</span>
+     <b>खूबसूरत घड़ी</b>
+    </div>
+
+    <div class="gift-item">
+     <span>🕶️</span>
+     <b>ट्रेंडी चश्मे</b>
+    </div>
+
+    <div class="gift-item">
+     <span>👛</span>
+     <b>शानदार पर्स</b>
+    </div>
+
+    <div class="gift-item">
+     <span>💎</span>
+     <b>प्यारी ज्वेलरी</b>
+    </div>
+
+    <div class="gift-item">
+     <span>🧸</span>
+     <b>प्यारा टेडी बियर</b>
+    </div>
+
+    <div class="gift-item">
+     <span>🎀</span>
+     <b>हेयर एक्सेसरीज़</b>
+    </div>
+
+    <div class="gift-item">
+     <span>💄</span>
+     <b>मेकअप पाउच</b>
+    </div>
+
+    <div class="gift-item">
+     <span>🛍️</span>
+     <b>प्रीमियम टोट बैग</b>
+    </div>
+
+   </div>
+
+  </div>
+
+  <div class="reward-benefits">
+   <span>★ विशेष पुरस्कार</span>
+   <span>🎁 स्पेशल गिफ्ट्स</span>
+   <span>♥ और अधिक खुशियाँ</span>
+  </div>
+
+  <button id="share" type="button">
+   अपना Reward Card Share करें ↗
+  </button>
+
   <p id="error"></p>
+
  </div>
+
  <div class="footer">
-  ZENZY COLLECTION · Shop More. Earn More.
+  ZENZY COLLECTION · Shop More. Earn More. 💜
  </div>
+
 </div>
+
 
 <script>
 const token = location.pathname.split('/').filter(Boolean).pop();
