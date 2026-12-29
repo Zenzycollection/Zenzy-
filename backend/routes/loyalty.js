@@ -16,6 +16,7 @@ const rewardOf = c => {
 router.get('/card/:token', async (req, res) => {
   try {
         const key = String(req.params.token);
+    if (/-zc\d+$/i.test(key)) return res.status(404).json({ error: 'Old link. Please scan the store QR again.' });
     const c = await Customer.findOne({
       $or: [{ slug: key.toLowerCase() }, { cardToken: key }]
     }).lean();
