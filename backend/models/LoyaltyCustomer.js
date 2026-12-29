@@ -2,13 +2,16 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 
-const makeSlug = name => {
+const makeSlug = async name => {
   const first = String(name || '').trim().split(/\s+/)[0]
     .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'zenzy';
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) code += chars[crypto.randomInt(chars.length)];
-  return first + '-' + code;
+  const r = await mongoose.connection.collection('counters').findOneAndUpdate(
+    { _id: 'loyalty' },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: 'after' }
+  );
+  const seq = r.value ? r.value.seq : r.seq;
+  return first + '-zc' + String(seq).padStart(4, '0');
 };
 
 const schema = new mongoose.Schema({
