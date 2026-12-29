@@ -238,7 +238,12 @@ async function loadCard(){
    throw new Error('Invalid rewards data. Please contact the store.');
   }
 
-  welcome.textContent = 'Hello, ' + data.name;
+    welcome.textContent = 'Hello, ' + data.name;
+
+  // पुराना लंबा link खुले तो address bar में छोटा link दिखाओ
+  if(data.slug && data.slug !== token){
+   history.replaceState(null, '', '/rewards/' + data.slug);
+  }
 
   stamps.innerHTML = [1,2,3,4,5,6].map(n => `
    <div class="stamp ${n <= count ? 'done' : ''}">
