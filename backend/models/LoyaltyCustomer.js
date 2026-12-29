@@ -75,7 +75,7 @@ schema.pre('save', async function () {
 });
 
 schema.statics.ensureSlug = async function (c) {
-  if (/-zc\d+$/.test(c.slug || '')) return c.slug;
+if (/^[a-z0-9]+-[a-hjkmnp-z2-9]{8}$/.test(c.slug || '')) return c.slug;
   await this.updateOne(
     { _id: c._id, slug: c.slug || { $exists: false } },
     { $set: { slug: await makeSlug(c.name) } },
