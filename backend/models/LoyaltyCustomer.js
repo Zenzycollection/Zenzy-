@@ -2,6 +2,15 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 
+const makeSlug = name => {
+  const first = String(name || '').trim().split(/\s+/)[0]
+    .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'zenzy';
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[crypto.randomInt(chars.length)];
+  return first + '-' + code;
+};
+
 const schema = new mongoose.Schema({
   name: {
     type: String,
