@@ -29,6 +29,14 @@ const schema = new mongoose.Schema({
     unique: true,
     default: () => crypto.randomBytes(24).toString('hex')
   },
+    slug: {
+    type: String,
+    unique: true,
+    sparse: true,
+    default: function () {
+      return this.isNew ? makeSlug(this.name) : undefined;
+    }
+  },
   stamps: {
     type: Number,
     default: 0,
