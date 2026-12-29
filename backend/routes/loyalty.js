@@ -15,8 +15,9 @@ const rewardOf = c => {
 // Customer's card is public, but token is private and unguessable.
 router.get('/card/:token', async (req, res) => {
   try {
+        const key = String(req.params.token);
     const c = await Customer.findOne({
-      cardToken: req.params.token
+      $or: [{ slug: key.toLowerCase() }, { cardToken: key }]
     }).lean();
 
     if (!c) return res.status(404).json({
