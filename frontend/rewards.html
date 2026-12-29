@@ -245,8 +245,7 @@ async function loadCard(){
     ${n <= count ? '✓' : n}
    </div>
   `).join('');
-
-  progress.textContent = count + ' of 6 stamps completed';
+progress.textContent = count === 6 ? 'आपका Gift तैयार है! 🎉' : 'आपका सरप्राइज़ पास आ रहा है ✨';
 
   bar.style.width = (count / 6 * 100) + '%';
 
