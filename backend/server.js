@@ -97,6 +97,7 @@ app.get('/rewards/:token', (req, res) => {
 app.use(express.static(FRONT));
 app.get('/admin', (req, res) => res.sendFile(path.join(FRONT, 'admin.html')));
 app.get('/admin/products', (req, res) => res.sendFile(path.join(FRONT, 'admin-products.html')));
+app.get('/admin/orders', (req, res) => res.sendFile(path.join(FRONT, 'admin-orders.html')));
 app.use(require('./routes/store')(FRONT));
 app.use(require('./routes/seo')(connectDb, FRONT));
 app.use((req, res) => {
