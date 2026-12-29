@@ -35,10 +35,7 @@ const schema = new mongoose.Schema({
     slug: {
     type: String,
     unique: true,
-    sparse: true,
-    default: function () {
-      return this.isNew ? makeSlug(this.name) : undefined;
-    }
+        sparse: true
   },
   stamps: {
     type: Number,
