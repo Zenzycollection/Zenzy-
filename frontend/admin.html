@@ -1496,6 +1496,17 @@ let loyTimer;
 $('#loySearch').oninput=()=>{clearTimeout(loyTimer);loyTimer=setTimeout(loadLoyalty,350)};
 const oldLoyClick=$('#loyList').onclick;
 $('#loyList').onclick=async e=>{
+  const del=e.target.closest('button[data-loy-delete]');
+ if(del){
+  if(!confirm('Delete '+del.dataset.name+'? Stamps aur history hamesha ke liye hat jayenge.'))return;
+  try{
+   const r=await fetch('/api/loyalty/admin/'+del.dataset.loyDelete,{method:'DELETE',headers:auth()});
+   const d=await r.json();
+   if(!r.ok)throw Error(d.error);
+   loadLoyalty();
+  }catch(x){alert(x.message)}
+  return;
+ }
  const id=e.target.closest('button')?.dataset.loyHistory;
  if(!id)return oldLoyClick(e);
  try{
