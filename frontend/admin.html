@@ -520,7 +520,7 @@ $('#loyList').onclick=async e=>{
   const value=prompt('Enter completed purchase amount (₹):');
   if(value===null)return;
 
-  const amount=Number(value);
+  const amount=Number(value.replace(/[,₹\s]/g,''));
   if(!Number.isFinite(amount)||amount<=0){
    alert('Enter a valid purchase amount.');
    return;
