@@ -1491,7 +1491,8 @@ loadLoyalty = async function(){
  }catch(e){list.textContent=e.message}
 };
 $('#loyRefresh').onclick=()=>loadLoyalty();
-$('#loySearch').oninput=()=>loadLoyalty();
+let loyTimer;
+$('#loySearch').oninput=()=>{clearTimeout(loyTimer);loyTimer=setTimeout(loadLoyalty,350)};
 const oldLoyClick=$('#loyList').onclick;
 $('#loyList').onclick=async e=>{
  const id=e.target.closest('button')?.dataset.loyHistory;
