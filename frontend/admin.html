@@ -1479,7 +1479,7 @@ loadLoyalty = async function(){
   list.innerHTML=!items.length?'<p class="muted">No customers found.</p>':
    '<table class="lt"><thead><tr><th>Customer</th><th>Stamps</th><th>Buys</th><th>Used</th></tr></thead>'+
    items.map(c=>`<tbody><tr>
-    <td><strong>${esc(c.name)}</strong><small><a href="https://wa.me/91${esc(c.phone)}?text=${encodeURIComponent('Namaste ' + c.name + ' ji! ZENZY COLLECTION me aapka swagat hai. Aapka Rewards Card: ' + location.origin + '/rewards/' + (c.slug || c.cardToken))}" target="_blank" rel="noopener">${esc(c.phone)} 💬</a></small></td>
+    <td><strong>${esc(c.name)}</strong><small><a href="https://wa.me/91${esc(c.phone)}?text=${encodeURIComponent('नमस्ते ' + c.name + ' जी! 💜\n\nZENZY COLLECTION में आपका स्वागत है।\n\nआपका रिवॉर्ड कार्ड यहाँ देखिए 👇\n' + location.origin + '/rewards/' + (c.slug || c.cardToken))}" target="_blank" rel="noopener">${esc(c.phone)} 💬</a></small></td>
     <td>${c.stamps===6?'<strong>Ready 🎁</strong>':c.stamps+'/6'}<div class="bar"><i style="width:${c.stamps/6*100}%"></i></div></td>
     <td>${c.totalPurchases||0}</td><td>${c.totalRewards||0}</td></tr>
     <tr class="act"><td colspan="4"><div class="btns">
