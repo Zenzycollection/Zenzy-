@@ -339,6 +339,17 @@ router.post('/admin/:id/redeem', async (req, res) => {
   }
 });
 
+// Admin: delete customer
+router.delete('/admin/:id', async (req, res) => {
+  try {
+    const item = await Customer.findByIdAndDelete(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Customer not found.' });
+    res.json({ message: 'Customer deleted.' });
+  } catch (e) {
+    res.status(500).json({ error: 'Unable to delete customer.' });
+  }
+});
+
 // Admin: customer purchase history
 router.get('/admin/:id/history', async (req, res) => {
   try {
