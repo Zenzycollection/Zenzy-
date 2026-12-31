@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#64148f">
+<title>My Purchase History | ZENZY</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:16px 12px;
+ min-height:100vh;
+ font-family:Inter,Arial,sans-serif;
+ color:#351447;
+ background:
+ radial-gradient(circle at 5% 5%,#f4dafa,transparent 35%),
+ radial-gradient(circle at 95% 90%,#fce2f1,transparent 35%),
+ #faf6fc;
+}
+
+.wrap{max-width:520px;margin:auto}
+
+.header{
+ text-align:center;
+ padding:22px 10px;
+}
+
+.logo{
+ font:800 36px Georgia,serif;
+ letter-spacing:6px;
+ color:#6514a5;
+ margin:0;
+}
+
+.subtitle{
+ font-size:11px;
+ letter-spacing:4px;
+ color:#94769f;
+ margin-top:5px;
+}
+
+.card{
+ background:#fff;
+ border:1px solid #eedff3;
+ border-radius:24px;
+ padding:20px;
+ box-shadow:0 12px 35px #54147712;
+}
+
+.tag{
+ display:inline-block;
+ padding:7px 12px;
+ border-radius:30px;
+ background:#f2e8fa;
+ color:#7625a5;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
+h2{font-size:25px;margin:14px 0 5px}
+.muted{color:#93879a;font-size:13px;line-height:1.6}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:11px;
+ margin:20px 0;
+}
+
+.stat{
+ background:linear-gradient(140deg,#faf1ff,#fff5fb);
+ border:1px solid #efdef5;
+ border-radius:17px;
+ padding:16px 12px;
+}
+
+.stat-icon{font-size:23px}
+.stat strong{
+ display:block;
+ font-size:26px;
+ color:#711e9d;
+ margin:7px 0 3px;
+}
+.stat span{font-size:11px;color:#87788e}
+
+.progress-card{
+ padding:15px;
+ border-radius:16px;
+ background:#faf5fd;
+ margin-bottom:22px;
+}
+
+.progress{
+ height:9px;
+ background:#eadfee;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:10px;
+}
+
+.bar{
+ height:100%;
+ background:linear-gradient(90deg,#7625a5,#d45bb5,#efbd50);
+ border-radius:20px;
+}
+
+.section-title{
+ font-size:17px;
+ font-weight:800;
+ margin:20px 0 14px;
+}
+
+.activity{
+ display:flex;
+ gap:12px;
+ padding:15px 0;
+ border-bottom:1px solid #f0e9f2;
+}
+
+.activity:last-child{border:0}
+
+.activity-icon{
+ flex:0 0 43px;
+ width:43px;
+ height:43px;
+ display:grid;
+ place-items:center;
+ border-radius:14px;
+ background:#f4e9fb;
+ font-size:21px;
+}
+
+.activity-content{flex:1;min-width:0}
+
+.activity-title{
+ font-size:14px;
+ font-weight:800;
+}
+
+.activity-date{
+ font-size:11px;
+ color:#94899a;
+ margin-top:5px;
+}
+
+.activity-amount{
+ color:#69218f;
+ font-size:14px;
+ font-weight:800;
+ white-space:nowrap;
+ margin-top:5px;
+}
+
+.status{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:10px;
+ font-weight:800;
+ margin-top:7px;
+ background:#eaf8ed;
+ color:#27834a;
+}
+
+.redeemed{
+ background:#fff0e5;
+ color:#b36a23;
+}
+
+.empty{
+ text-align:center;
+ padding:35px 10px;
+ color:#93879a;
+}
+
+.empty span{font-size:42px}
+
+.back{
+ display:block;
+ text-align:center;
+ text-decoration:none;
+ margin-top:15px;
+ padding:15px;
+ border-radius:15px;
+ color:white;
+ background:linear-gradient(100deg,#501078,#9148b9);
+ font-weight:800;
+ font-size:14px;
+}
+
+.error{
+ color:#bd3030;
+ text-align:center;
+ font-size:13px;
+}
+
+.footer{
+ text-align:center;
+ color:#9b8da1;
+ font-size:11px;
+ margin:20px;
+}
+
+@media(max-width:380px){
+ .card{padding:15px}
+ .logo{font-size:30px}
+ h2{font-size:22px}
+ .stat{padding:12px 9px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+ <header class="header">
+  <h1 class="logo">ZENZY</h1>
+  <div class="subtitle">COLLECTION</div>
+ </header>
+
+ <main class="card">
+
+  <span class="tag">💜 CUSTOMER REWARDS</span>
+
+  <h2 id="customerName">My Purchase History</h2>
+
+  <p class="muted">
+   आपकी खरीदारी, आपके रिवॉर्ड और खुशियों का पूरा रिकॉर्ड।
+  </p>
+
+  <div class="stats">
+
+   <div class="stat">
+    <div class="stat-icon">🛍️</div>
+    <strong id="totalPurchases">—</strong>
+    <span>कुल खरीदारी</span>
+   </div>
+
+   <div class="stat">
+    <div class="stat-icon">🎁</div>
+    <strong id="totalRewards">—</strong>
+    <span>मिले हुए रिवॉर्ड</span>
+   </div>
+
+   <div class="stat">
+    <div class="stat-icon">⭐</div>
+    <strong id="stamps">—</strong>
+    <span>मौजूदा स्टैम्प</span>
+   </div>
+
+   <div class="stat">
+    <div class="stat-icon">🎯</div>
+    <strong id="remaining">—</strong>
+    <span>अगले रिवॉर्ड के लिए बाकी</span>
+   </div>
+
+  </div>
+
+  <div class="progress-card">
+   <strong>अगले रिवॉर्ड की तैयारी ✨</strong>
+   <p class="muted" id="progressText">Loading...</p>
+   <div class="progress">
+    <div class="bar" id="bar"></div>
+   </div>
+  </div>
+
+  <div class="section-title">
+   📜 आपकी खरीदारी का पूरा इतिहास
+  </div>
+
+  <div id="historyList">
+   <div class="empty">Loading your history...</div>
+  </div>
+
+  <p class="error" id="error"></p>
+
+  <a class="back" id="backBtn" href="#">
+   ← वापस अपने Reward Card पर जाएँ
+  </a>
+
+ </main>
+
+ <footer class="footer">
+  ZENZY COLLECTION · Shop More. Earn More. 💜
+ </footer>
+
+</div>
+
+<script>
+const parts = location.pathname.split('/').filter(Boolean);
+const token = parts[1];
+
+const $ = id => document.getElementById(id);
+
+const money = value =>
+ '₹' + Number(value || 0).toLocaleString('en-IN');
+
+const dateText = value => {
+ const date = new Date(value);
+ if(isNaN(date.getTime())) return 'Date unavailable';
+
+ return date.toLocaleString('en-IN',{
+  day:'2-digit',
+  month:'short',
+  year:'numeric',
+  hour:'2-digit',
+  minute:'2-digit'
+ });
+};
+
+async function loadHistory(){
+
+ $('error').textContent = '';
+ $('historyList').innerHTML =
+  '<div class="empty">आपकी History लोड हो रही है... ⏳</div>';
+
+ if(!token){
+  $('error').textContent = 'Invalid reward card link.';
+  $('historyList').innerHTML = '';
+  return;
+ }
+
+ $('backBtn').href =
+  '/rewards/' + encodeURIComponent(token);
+
+ try{
+
+  const response = await fetch(
+   '/api/loyalty/history/' + encodeURIComponent(token),
+   {
+    headers:{Accept:'application/json'},
+    cache:'no-store'
+   }
+  );
+
+  const data = await response.json().catch(()=>({}));
+
+  if(!response.ok){
+   throw new Error(data.error || 'History unavailable.');
+  }
+
+  const customer = data.customer || {};
+  const count = Number(customer.stamps) || 0;
+  const activities = Array.isArray(data.history)
+   ? data.history : [];
+
+  $('customerName').textContent =
+   'Hello, ' + (customer.name || 'ZENZY Customer');
+
+  $('totalPurchases').textContent =
+   Number(customer.totalPurchases) || 0;
+
+  $('totalRewards').textContent =
+   Number(customer.totalRewards) || 0;
+
+  $('stamps').textContent = count + '/6';
+
+  $('remaining').textContent =
+   Math.max(0,6-count);
+
+  $('progressText').textContent =
+   count === 6
+    ? 'बधाई हो! आपका रिवॉर्ड तैयार है 🎉'
+    : count + ' / 6 स्टैम्प पूरे हुए';
+
+  $('bar').style.width =
+   (Math.min(6,count)/6*100) + '%';
+
+  if(!activities.length){
+   $('historyList').innerHTML = `
+    <div class="empty">
+     <span>🛍️</span>
+     <h3>अभी कोई खरीदारी नहीं</h3>
+     <p>आपकी पहली खरीदारी यहाँ दिखाई देगी।</p>
+    </div>`;
+   return;
+  }
+
+  $('historyList').innerHTML = activities.map(item => {
+
+   const redeem = item.type === 'REDEEM';
+   const title = redeem
+    ? 'Reward Redeemed'
+    : item.type === 'STAMP'
+     ? 'Purchase Completed'
+     : 'Account Activity';
+
+   const icon = redeem ? '🎁' : '🛍️';
+
+   return `
+    <div class="activity">
+
+     <div class="activity-icon">${icon}</div>
+
+     <div class="activity-content">
+
+      <div class="activity-title">${title}</div>
+
+      <div class="activity-date">
+       ${dateText(item.createdAt)}
+      </div>
+
+      <span class="status ${redeem ? 'redeemed' : ''}">
+       ${redeem ? 'Reward Used' : 'Stamp Added'}
+      </span>
+
+      ${item.description ? `
+       <div class="activity-date">
+        ${String(item.description).replace(/[&<>"']/g,'')}
+       </div>` : ''}
+
+     </div>
+
+     <div class="activity-amount">
+      ${money(item.amount)}
+     </div>
+
+    </div>
+   `;
+  }).join('');
+
+ }catch(error){
+
+  $('historyList').innerHTML = '';
+
+  $('error').textContent =
+   error.message || 'Unable to load history.';
+ }
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
