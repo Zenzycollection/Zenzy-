@@ -1505,7 +1505,31 @@ let loyTimer;
 $('#loySearch').oninput=()=>{clearTimeout(loyTimer);loyTimer=setTimeout(loadLoyalty,350)};
 const oldLoyClick=$('#loyList').onclick;
 $('#loyList').onclick=async e=>{
-  const del=e.target.closest('button[data-loy-delete]');
+  const add=e.target.closest('button[data-loy-stamp]');
+ if(add){
+  const form=$('#stampForm');
+  const now=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  form.reset();
+  form.elements.date.value=now;
+  form.elements.date.max=now;
+  form.onsubmit=async ev=>{
+   ev.preventDefault();
+   const btn=form.querySelector('[type=submit]');
+   btn.disabled=true;
+   try{
+    const r=await fetch('/api/loyalty/admin/'+add.dataset.loyStamp+'/stamp',{method:'POST',headers:{...auth(),'Content-Type':'application/json'},body:JSON.stringify({amount:Number(form.elements.amount.value),date:new Date(form.elements.date.value).toISOString()})});
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error);
+    $('#stampDlg').close();
+    alert(d.message);
+    loadLoyalty();
+   }catch(x){alert(x.message)}
+   btn.disabled=false;
+  };
+  $('#stampDlg').showModal();
+  return;
+ }
+ const del=e.target.closest('button[data-loy-delete]');
  if(del){
   if(!confirm('Delete '+del.dataset.name+'? Stamps aur history hamesha ke liye hat jayenge.'))return;
   try{
