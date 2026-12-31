@@ -319,6 +319,10 @@ router.post('/admin/:id/stamp', async (req, res) => {
     if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000)
       return res.status(400).json({ error: 'Enter a valid purchase amount.' });
 
+    const when = req.body.date ? new Date(req.body.date) : new Date();
+    if (isNaN(when.getTime()) || when.getTime() > Date.now() + 5 * 60000)
+      return res.status(400).json({ error: 'Sahi date aur time chunein (aage ki date nahi).' });
+
     const item = await Customer.findOneAndUpdate(
       {
         _id: req.params.id,
