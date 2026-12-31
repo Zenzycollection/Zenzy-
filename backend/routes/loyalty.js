@@ -42,6 +42,65 @@ res.json({
   }
 });
 
+// Public customer purchase history using private reward card token
+router.get('/history/:token', async (req, res) => {
+  try {
+    const key = String(req.params.token || '');
+
+    if (!key || key.length > 150) {
+      return res.status(400).json({
+        error: 'Invalid reward card link.'
+      });
+    }
+
+    const customer = await Customer.findOne({
+      $or: [
+        { slug: key.toLowerCase() },
+        { cardToken: key }
+      ]
+    })
+    .select('name stamps totalPurchases totalRewards history')
+    .lean();
+
+    if (!customer) {
+      return res.status(404).json({
+        error: 'Customer history not found.'
+      });
+    }
+
+    const history = (customer.history || [])
+      .map(item => ({
+        type: item.type,
+        amount: Number(item.amount || 0),
+        description: item.description || '',
+        createdAt: item.createdAt
+      }))
+      .sort((a, b) =>
+        new Date(b.createdAt) - new Date(a.createdAt)
+      );
+
+    res.set('Cache-Control', 'no-store');
+
+    return res.json({
+      success: true,
+      customer: {
+        name: customer.name,
+        stamps: customer.stamps,
+        totalPurchases: customer.totalPurchases,
+        totalRewards: customer.totalRewards
+      },
+      history
+    });
+
+  } catch (error) {
+    console.error('Customer history:', error);
+
+    return res.status(500).json({
+      error: 'Unable to load purchase history.'
+    });
+  }
+});
+
 // Public QR registration / existing customer recognition
 router.post('/join', async (req, res, next) => {
   return next();
