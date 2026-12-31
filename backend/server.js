@@ -89,7 +89,11 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.get('/join-rewards', (req, res) => {
   res.sendFile(path.join(FRONT, 'join-rewards.html'));
 });
-
+app.get('/rewards/:token/history', (req, res) => {
+  res.sendFile(
+    path.join(FRONT, 'reward-history.html')
+  );
+});
 app.get('/rewards/:token', (req, res) => {
   res.sendFile(path.join(FRONT, 'rewards.html'));
 });
