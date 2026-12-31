@@ -1547,7 +1547,7 @@ $('#loyList').onclick=async e=>{
   const d=await r.json();
   if(!r.ok)throw Error(d.error);
   $('#histName').textContent=d.name+' · History';
-  const rows=(d.history||[]).slice().reverse().map(h=>{const t=new Date(h.createdAt);return `<tr>
+  const rows=(d.history||[]).slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(h=>{const t=new Date(h.createdAt);return `<tr>
    <td>${t.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}<small>${t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></td>
    <td>${h.type==='REDEEM'?'🎁 Redeemed':'✓ Stamp'}</td><td>₹${Number(h.amount)||0}</td></tr>`}).join('');
   $('#histBody').innerHTML=rows?'<table><tr><th>Date</th><th>Type</th><th>Amount</th></tr>'+rows+'</table>':'<p class="muted" style="padding:14px">No history yet.</p>';
