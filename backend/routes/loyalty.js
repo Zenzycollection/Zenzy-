@@ -333,6 +333,7 @@ router.post('/admin/:id/stamp', async (req, res) => {
         $push: {
           history: {
             type: 'STAMP',
+            createdAt: when,
             amount,
             description: 'Purchase completed',
             createdBy: String(req.admin?.email || 'admin')
