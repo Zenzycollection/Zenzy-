@@ -1463,6 +1463,15 @@ bindCount('ogDescription', 'ogDescCount', 200);
 #histDlg td:last-child,#histDlg th:last-child{text-align:right}
 #histDlg small{display:block;color:#888}
 </style>
+<dialog id="stampDlg" style="width:min(360px,92vw);border:0;border-radius:14px;padding:18px">
+ <form id="stampForm">
+  <h3 style="margin:0 0 6px">Stamp lagayein</h3>
+  <label>Purchase amount (₹)</label><input name="amount" type="number" min="1" step="any" inputmode="decimal" required>
+  <label>Date aur time</label><input name="date" type="datetime-local" required>
+  <button type="submit">+ ADD STAMP</button>
+  <button type="button" class="btn-light" onclick="this.closest('dialog').close()">CANCEL</button>
+ </form>
+</dialog>
 <dialog id="histDlg"><header><strong id="histName"></strong><button type="button" onclick="this.closest('dialog').close()">✕</button></header><div class="box" id="histBody"></div></dialog>
 <script>
 loadLoyalty = async function(){
