@@ -647,6 +647,13 @@ progress.textContent = count === 6 ? 'आपका Gift तैयार है! 
 
   share.disabled = false;
 
+  const historyBtn = document.getElementById('historyBtn');
+
+historyBtn.href =
+  '/rewards/' +
+  encodeURIComponent(data.slug || token) +
+  '/history';
+
  }catch(e){
   progress.textContent = 'Rewards could not be loaded.';
 
