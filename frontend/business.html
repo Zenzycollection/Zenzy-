@@ -1931,7 +1931,7 @@ const aS=zzOk(allSales),aE=allExpenses;
   pp.points=zzPts(zzOk(allPurchases),'purchaseDate',x=>x.total);
   ep.points=zzPts(aE,'expenseDate',x=>x.amount);
   zzTrend(box,'dAll','Sales vs Purchases vs Expenses',[sp,pp,ep],{});
-  zzTrend(box,'dPro','Net profit (estimate)',[{name:'Profit after expenses',color:'#2361e8',points:zzPts(sales,'saleDate',profit).concat(zzPts(exp,'expenseDate',x=>-x.amount))}],range);
+  zzTrend(box,'dPro','Net profit (estimate)',[{name:'Profit after expenses',color:'#2361e8',points:zzPts(aS,'saleDate',profit).concat(zzPts(aE,'expenseDate',x=>-x.amount))}],{});
   zzGroup(box,'gPay','Payment mode',sales,x=>(x.paymentMethod||'cash').toUpperCase(),x=>x.paid,'doughnut');
   zzGroup(box,'gExp','Expense by category',exp,x=>x.category,x=>x.amount,'doughnut');
   zzGroup(box,'gPro','Top selling products',sales.flatMap(x=>x.items||[]),i=>i.name,i=>i.total,'bar');
