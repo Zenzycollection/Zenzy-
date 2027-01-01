@@ -1926,7 +1926,11 @@ function zzDash(){
   const sp={name:'Sales',color:'#f29b38',points:zzPts(sales,'saleDate',x=>x.total)};
   const pp={name:'Purchases',color:'#159b89',points:zzPts(pur,'purchaseDate',x=>x.total)};
   const ep={name:'Expenses',color:'#df6262',points:zzPts(exp,'expenseDate',x=>x.amount)};
-  zzTrend(box,'dAll','Sales vs Purchases vs Expenses',[sp,pp,ep],range);
+const aS=zzOk(allSales),aE=allExpenses;
+  sp.points=zzPts(aS,'saleDate',x=>x.total);
+  pp.points=zzPts(zzOk(allPurchases),'purchaseDate',x=>x.total);
+  ep.points=zzPts(aE,'expenseDate',x=>x.amount);
+  zzTrend(box,'dAll','Sales vs Purchases vs Expenses',[sp,pp,ep],{});
   zzTrend(box,'dPro','Net profit (estimate)',[{name:'Profit after expenses',color:'#2361e8',points:zzPts(sales,'saleDate',profit).concat(zzPts(exp,'expenseDate',x=>-x.amount))}],range);
   zzGroup(box,'gPay','Payment mode',sales,x=>(x.paymentMethod||'cash').toUpperCase(),x=>x.paid,'doughnut');
   zzGroup(box,'gExp','Expense by category',exp,x=>x.category,x=>x.amount,'doughnut');
