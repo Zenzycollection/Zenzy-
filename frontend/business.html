@@ -1814,7 +1814,7 @@ function salesLine(list,mode){
   const d=new Date((r.from||dates[0]||today())+'T00:00:00Z');
   const keys=[];
   for(;d<=end;d.setUTCDate(d.getUTCDate()+1)){const k=key(d.toISOString().slice(0,10));if(keys[keys.length-1]!==k)keys.push(k);}
-  const shown=keys.slice(-{daily:30,weekly:12,monthly:12,yearly:5}[mode]);
+  const shown=keys;
   const data=shown.map(k=>totals[k]||0);
   const label=k=>{
     if(mode==='yearly')return k;
@@ -1872,7 +1872,7 @@ function zzTrend(box,key,title,series,range){
     const dates=series.flatMap(s=>s.points.map(p=>p[0])).sort();
     const end=new Date((range.to||today())+'T00:00:00Z'),d=new Date((range.from||dates[0]||today())+'T00:00:00Z'),keys=[];
     for(;d<=end;d.setUTCDate(d.getUTCDate()+1)){const k=bucket(d.toISOString().slice(0,10));if(keys[keys.length-1]!==k)keys.push(k);}
-    const shown=keys.slice(-{daily:30,weekly:12,monthly:12,yearly:5}[mode]);
+    const shown=keys;
     const sets=series.map(s=>{const t={};s.points.forEach(p=>{const k=bucket(p[0]);t[k]=(t[k]||0)+p[1];});
       return {label:s.name,data:shown.map(k=>t[k]||0),borderColor:s.color,backgroundColor:s.color+'22',fill:true,borderWidth:3,cubicInterpolationMode:'monotone',pointRadius:shown.length>12?0:4,pointHoverRadius:6};});
     const label=k=>mode==='yearly'?k:new Date((mode==='monthly'?k+'-01':k)+'T00:00:00Z').toLocaleDateString('en-IN',mode==='monthly'?{month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
